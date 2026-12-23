@@ -1,0 +1,51 @@
+/* Design tokens, written from scratch for Corvi Stack.
+   Calm zinc surfaces, black/white text, one accent: saffron amber. */
+:root {
+  --cs-bg: #fafafa;
+  --cs-surface: #ffffff;
+  --cs-surface-2: #f4f4f5;
+  --cs-text: #18181b;
+  --cs-muted: #52525b;
+  --cs-border: #e4e4e7;
+  --cs-accent: #9c6508; /* saffron amber */
+  --cs-accent-soft: #fdf0d5;
+  --cs-on-accent: #ffffff;
+  --cs-danger: #b91c1c;
+  --cs-radius: 20px;
+  --cs-radius-sm: 12px;
+  --cs-chrome: rgb(255 255 255 / 0.78);
+  --cs-shadow: 0 8px 30px rgb(24 24 27 / 0.08);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --cs-bg: #09090b;
+  --cs-surface: #18181b;
+  --cs-surface-2: #27272a;
+  --cs-text: #fafafa;
+  --cs-muted: #a1a1aa;
+  --cs-border: #3f3f46;
+  --cs-accent: #f2b33d; /* saffron amber, bright for dark */
+  --cs-accent-soft: #3a2a05;
+  --cs-on-accent: #18181b;
+  --cs-danger: #f87171;
+  --cs-chrome: rgb(24 24 27 / 0.78);
+  --cs-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --cs-bg: #09090b;
+    --cs-surface: #18181b;
+    --cs-surface-2: #27272a;
+    --cs-text: #fafafa;
+    --cs-muted: #a1a1aa;
+    --cs-border: #3f3f46;
+    --cs-accent: #f2b33d; /* saffron amber, bright for dark */
+    --cs-accent-soft: #3a2a05;
+    --cs-on-accent: #18181b;
+    --cs-danger: #f87171;
+    --cs-chrome: rgb(24 24 27 / 0.78);
+    --cs-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}

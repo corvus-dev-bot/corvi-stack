@@ -1,0 +1,32 @@
+{
+  "title": "Corvi Stack",
+  "tagline": "A calm, phone-first starter for small React sites.",
+  "features": [
+    {
+      "name": "Theme",
+      "detail": "Light, dark, and system \u2014 remembered on this device."
+    },
+    {
+      "name": "Primitives",
+      "detail": "Buttons, cards, segments, toggles, dialogs, and states."
+    },
+    {
+      "name": "Guardrails",
+      "detail": "Typecheck, lint, tests, bundle budget, and a privacy sweep."
+    }
+  ],
+  "stats": [
+    {
+      "label": "Primitives",
+      "value": 10
+    },
+    {
+      "label": "Demo data",
+      "value": "Fictional"
+    },
+    {
+      "label": "External calls",
+      "value": 0
+    }
+  ]
+}
