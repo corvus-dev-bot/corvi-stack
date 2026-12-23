@@ -49,3 +49,44 @@
     color-scheme: dark;
   }
 }
+
+/* Accent choices from the settings popup. Amber (saffron) is the default. */
+:root[data-accent="teal"] {
+  --cs-accent: #0f766e;
+  --cs-accent-soft: #ccfbf1;
+  --cs-on-accent: #ffffff;
+}
+:root[data-accent="mono"] {
+  --cs-accent: #18181b;
+  --cs-accent-soft: #e4e4e7;
+  --cs-on-accent: #ffffff;
+}
+:root[data-theme="dark"][data-accent="teal"] {
+  --cs-accent: #2dd4bf;
+  --cs-accent-soft: #042f2e;
+  --cs-on-accent: #042f2e;
+}
+:root[data-theme="dark"][data-accent="mono"] {
+  --cs-accent: #fafafa;
+  --cs-accent-soft: #27272a;
+  --cs-on-accent: #18181b;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"][data-accent="teal"] {
+    --cs-accent: #2dd4bf;
+    --cs-accent-soft: #042f2e;
+    --cs-on-accent: #042f2e;
+  }
+  :root[data-theme="system"][data-accent="mono"] {
+    --cs-accent: #fafafa;
+    --cs-accent-soft: #27272a;
+    --cs-on-accent: #18181b;
+  }
+}
+/* Settings "reduce motion" switch. */
+:root[data-motion="still"] *,
+:root[data-motion="still"] *::before,
+:root[data-motion="still"] *::after {
+  transition: none !important;
+  animation: none !important;
+}

@@ -98,3 +98,11 @@ Props: `label`, `value` (0–100, clamped).
 ```
 
 Designed empty/loading/error states — never a blank box.
+
+## Wave 1 additions
+
+`Checkbox`, `RadioGroup`, `Slider`, `SelectField`, `TextareaField`,
+`SearchField`, `Accordion`, `Chip`, `Avatar`, `Divider`, `Spinner`, and
+`Toast` join the original primitives. All have 44px targets where
+interactive, labels/roles, light/dark tokens, and reduce-motion safety.
+See the catalogue page for live examples and the full roadmap.

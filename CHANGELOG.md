@@ -7,6 +7,12 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ### Added
 
+- Wave 1: versioned local saves with reset, component catalogue toward
+  100+ with search/filters/favourites, twelve more primitives, command
+  palette, playground with copy code / copy for AI, glossary bookmarks
+  and progress, best-practice/build-plan/review pages, premium motion
+  recipes and density setting.
+
 - Initial starter: Vite + React + TypeScript, calm zinc design tokens,
   ten primitives, demo page, CI checks, Pages deploy, bundle budget,
   and privacy sweep.

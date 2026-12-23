@@ -4,8 +4,11 @@ A public-safe, phone-first starter for small React sites: Vite + React +
 TypeScript, a calm zinc design language written from scratch, light/dark/system
 themes, and guardrails (typecheck, lint, tests, bundle budget, privacy sweep).
 
-The demo page proves every primitive: Button, Card, Segments, Toggle, Dialog,
-Badge, Field, Progress, and designed Empty/Loading/Error states.
+The demo proves the live catalogue: buttons, forms, controls, feedback,
+motion, states, command palette, glossary, and guide pages. The catalogue
+maps 100+ entries honestly as live or planned; see docs/catalogue.md.
+Settings, page, playground, bookmarks, favourites, and checklist progress
+save on-device (versioned, resettable).
 
 ## Quick start
 

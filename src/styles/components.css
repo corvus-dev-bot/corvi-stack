@@ -66,33 +66,54 @@
   color: var(--cs-text);
   box-shadow: var(--cs-shadow);
 }
+/* Toggle: wide track (60x32) inside a 44px touch target. */
 .cs-toggle {
-  width: 56px;
+  width: 68px;
   height: 44px;
+  padding: 6px 4px;
+  border: 0;
   border-radius: 999px;
-  border: 1px solid var(--cs-border);
-  background: var(--cs-surface-2);
+  background: transparent;
   cursor: pointer;
   position: relative;
   flex: none;
+}
+.cs-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 6px 4px;
+  border-radius: 999px;
+  background: var(--cs-border);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.15);
+  transition: background 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cs-toggle::after {
   content: "";
   position: absolute;
   top: 8px;
-  left: 8px;
-  width: 26px;
-  height: 26px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--cs-surface);
+  background: #fff;
   box-shadow: var(--cs-shadow);
-  transition: transform 0.18s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.cs-toggle[aria-checked="true"] {
+.cs-toggle[aria-checked="true"]::before {
   background: var(--cs-accent);
 }
 .cs-toggle[aria-checked="true"]::after {
-  transform: translateX(14px);
+  transform: translateX(28px);
+}
+.cs-toggle:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-toggle::before,
+  .cs-toggle::after {
+    transition: none;
+  }
 }
 .cs-badge {
   display: inline-flex;
@@ -181,5 +202,418 @@
 @media (min-width: 640px) {
   .cs-dialog-backdrop {
     place-items: center;
+  }
+}
+
+/* Mobile sheet: grab handle + drag/tap-away close, no close button. */
+.cs-dialog-handle {
+  width: 44px;
+  height: 5px;
+  padding: 12px 0;
+  background-clip: content-box;
+  box-sizing: content-box;
+  border-radius: 999px;
+  background: var(--cs-border);
+  margin: -8px auto 14px;
+  touch-action: none;
+  cursor: grab;
+}
+@media (max-width: 639px) {
+  .cs-dialog-done {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .cs-dialog-handle {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-dialog {
+    transition: none !important;
+  }
+}
+
+/* Motion tokens + skeleton shimmer (recreated feel). */
+:root {
+  --cs-ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --cs-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cs-motion-fast: 180ms;
+  --cs-motion-settle: 300ms;
+}
+.cs-skeleton {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.cs-skeleton span {
+  height: 13px;
+  border-radius: 999px;
+  background: linear-gradient(
+    100deg,
+    var(--cs-surface-2) 40%,
+    var(--cs-border) 50%,
+    var(--cs-surface-2) 60%
+  );
+  background-size: 200% 100%;
+  animation: cs-shimmer 1.4s linear infinite;
+}
+.cs-skeleton span:first-child {
+  width: 70%;
+  height: 19px;
+}
+.cs-skeleton span:last-child {
+  width: 48%;
+}
+@keyframes cs-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+button:active {
+  scale: 0.98;
+  transition: scale var(--cs-motion-fast) var(--cs-ease-spring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-skeleton span {
+    animation: none;
+  }
+  button:active {
+    scale: none;
+    transition: none;
+  }
+}
+
+.cs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Wave 1 primitives: forms, feedback, catalogue helpers. */
+.cs-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--cs-text);
+  cursor: pointer;
+  padding: 6px 2px;
+  font-weight: 600;
+}
+.cs-check > span {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  border: 2px solid var(--cs-border);
+  display: grid;
+  place-items: center;
+  background: var(--cs-surface);
+  color: var(--cs-on-accent);
+  transition:
+    background var(--cs-motion-fast) var(--cs-ease-settle),
+    transform var(--cs-motion-fast) var(--cs-ease-spring);
+}
+.cs-check[aria-checked="true"] > span {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+}
+.cs-check:active > span {
+  transform: scale(0.92);
+}
+.cs-radio-group {
+  display: grid;
+}
+.cs-radio-group .cs-check > span {
+  border-radius: 999px;
+}
+.cs-radio-group .cs-check i {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--cs-on-accent);
+}
+.cs-field select,
+.cs-field textarea {
+  min-height: 44px;
+  border-radius: var(--cs-radius-sm);
+  border: 1px solid var(--cs-border);
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  padding: 10px;
+  width: 100%;
+  font: inherit;
+}
+.cs-field input[type="range"] {
+  accent-color: var(--cs-accent);
+  min-height: 44px;
+}
+.cs-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid var(--cs-border);
+  border-radius: 999px;
+  background: var(--cs-surface);
+  padding: 0 8px 0 14px;
+  color: var(--cs-muted);
+}
+.cs-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--cs-text);
+  font: inherit;
+  min-height: 44px;
+  outline: none;
+}
+.cs-search button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cs-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.cs-accordion > button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: none;
+  color: var(--cs-text);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 0;
+  text-align: left;
+}
+.cs-accordion > button svg {
+  transition: transform var(--cs-motion-settle) var(--cs-ease-spring);
+}
+.cs-accordion > button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.cs-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cs-border);
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition:
+    transform var(--cs-motion-fast) var(--cs-ease-spring),
+    background var(--cs-motion-fast) ease;
+}
+.cs-chip[aria-pressed="true"] {
+  background: var(--cs-accent-soft);
+  border-color: var(--cs-accent);
+}
+.cs-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--cs-accent);
+  color: var(--cs-on-accent);
+  display: inline-grid;
+  place-items: center;
+  font-weight: 800;
+}
+.cs-divider {
+  border: 0;
+  border-top: 1px solid var(--cs-border);
+  margin: 14px 0;
+}
+.cs-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 3px solid var(--cs-border);
+  border-top-color: var(--cs-accent);
+  display: inline-block;
+  animation: cs-spin 0.8s linear infinite;
+}
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cs-toast {
+  border-radius: var(--cs-radius);
+  padding: 16px 18px;
+  border: 1px solid var(--cs-border);
+  background: var(--cs-surface);
+  box-shadow: var(--cs-shadow);
+  animation: cs-rise var(--cs-motion-settle) var(--cs-ease-settle);
+}
+.cs-toast--success {
+  border-color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+.cs-toast--warning {
+  border-color: #d97706;
+}
+.cs-toast--danger {
+  border-color: var(--cs-danger);
+  color: var(--cs-danger);
+}
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+.chip-row .cs-chip {
+  flex: none;
+  text-transform: capitalize;
+}
+.code-wrap {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.code-wrap pre {
+  width: 100%;
+  margin: 0;
+}
+.preview-frame {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  border: 1px dashed var(--cs-border);
+  border-radius: var(--cs-radius);
+  padding: 16px;
+  margin: 14px 0;
+  transition: max-width var(--cs-motion-settle) var(--cs-ease-settle);
+}
+.palette-row {
+  min-height: 52px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--cs-border);
+  border-radius: 14px;
+  background: var(--cs-surface);
+  color: var(--cs-text);
+  padding: 8px 14px;
+  font-weight: 650;
+  cursor: pointer;
+  text-align: left;
+}
+.palette-row:hover {
+  background: var(--cs-accent-soft);
+}
+
+/* Premium motion: page arrival + gentle list stagger, transform/opacity only. */
+@keyframes cs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.shell {
+  animation: cs-rise var(--cs-motion-settle) var(--cs-ease-settle);
+}
+.stagger > * {
+  animation: cs-rise var(--cs-motion-settle) var(--cs-ease-settle) both;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger > *:nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+.cs-dialog {
+  animation: cs-sheet var(--cs-motion-settle) var(--cs-ease-spring);
+}
+@keyframes cs-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cs-dialog-backdrop {
+  animation: cs-fade var(--cs-motion-fast) ease;
+}
+@keyframes cs-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-nav button {
+  transition:
+    color var(--cs-motion-fast) ease,
+    transform var(--cs-motion-fast) var(--cs-ease-spring);
+}
+.page-nav button:active {
+  transform: scale(0.94);
+}
+:root[data-density="compact"] .stack {
+  gap: 10px;
+}
+:root[data-density="compact"] .cs-card {
+  padding: 13px;
+}
+:root[data-density="compact"] .shell {
+  padding-top: 68px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .stagger > *,
+  .cs-dialog,
+  .cs-dialog-backdrop,
+  .cs-toast,
+  .cs-spinner {
+    animation: none !important;
   }
 }
