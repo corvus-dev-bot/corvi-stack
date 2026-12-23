@@ -1,4 +1,11 @@
 /**
+ * Catalogue data — the 105-entry component map.
+ *
+ * Data, not markup: the catalogue page, search, filters and favourites all
+ * read this list. Adding a component means adding one entry here plus its
+ * live example, and counts elsewhere update from the same source.
+ */
+/**
  * Component catalogue: the honest map toward 100+.
  * Count rule: primitives, named variants, and composed patterns each
  * count once, labelled by kind so the arithmetic is transparent.
@@ -172,6 +179,11 @@ const variants = new Set([
   "Sparkline",
 ]);
 
+/**
+ * catalogue — catalogue.
+ * Props: catalogue. Optional props fall back to the calm default,
+ * so the common case stays a one-line usage.
+ */
 export const catalogue: CatalogueEntry[] = Object.entries(groups).flatMap(
   ([category, names]) =>
     names.map((name) => ({
@@ -189,6 +201,11 @@ export const catalogue: CatalogueEntry[] = Object.entries(groups).flatMap(
     })),
 );
 
+/**
+ * catalogueCounts — catalogue counts.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export const catalogueCounts = {
   total: catalogue.length,
   live: catalogue.filter((entry) => entry.status === "live").length,

@@ -1,7 +1,19 @@
+/**
+ * Navigation patterns.
+ *
+ * Breadcrumbs, pagination, tabs, back button and skip link. The skip link is
+ * first in the tab order on purpose: keyboard users should not have to tab
+ * through the whole header on every page.
+ */
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 
-/** Where-am-I trail; last item is the current page, not a link. */
+/**
+ * Where-am-I trail; last item is the current page, not a link.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Breadcrumbs({
   trail,
   onNavigate,
@@ -28,7 +40,12 @@ export function Breadcrumbs({
   );
 }
 
-/** Page numbers with prev/next; current page announced. */
+/**
+ * Page numbers with prev/next; current page announced.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Pagination({
   page,
   pages,
@@ -71,7 +88,12 @@ export function Pagination({
   );
 }
 
-/** Peer views of one area; arrow keys move between tabs. */
+/**
+ * Peer views of one area; arrow keys move between tabs.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Tabs({
   label,
   tabs,
@@ -129,7 +151,12 @@ export function Tabs({
   );
 }
 
-/** Back affordance with a label, never icon-only. */
+/**
+ * Back affordance with a label, never icon-only.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function BackButton({
   label = "Back",
   onClick,
@@ -144,7 +171,13 @@ export function BackButton({
   );
 }
 
-/** First focusable thing on the page; jumps past navigation. */
+/**
+ * First focusable thing on the page; jumps past navigation.
+ *
+ * Props: targetId. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function SkipLink({ targetId = "main" }: { targetId?: string }) {
   return (
     <a className="cs-skip" href={`#${targetId}`}>

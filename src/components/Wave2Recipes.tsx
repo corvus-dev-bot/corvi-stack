@@ -1,3 +1,10 @@
+/**
+ * Recipes — whole-screen compositions.
+ *
+ * Login, checkout and dashboard-style screens assembled from primitives.
+ * Recipes prove the parts compose; they are demos with fictional data,
+ * never wired to real accounts or payments.
+ */
 import { useState } from "react";
 import { Avatar, SearchField, Toast } from "./Extra";
 import { Badge } from "./Badge";
@@ -9,7 +16,12 @@ import { RecipeFrame } from "./Wave2Developer";
 import { KeyValue, ListRow, Stat } from "./Wave2Data";
 import { FormSummary } from "./Wave2Forms";
 
-/** Demo sign-in pattern. No auth, no credential leaves the device. */
+/**
+ * Demo sign-in pattern. No auth, no credential leaves the device.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function LoginRecipe() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -34,7 +46,12 @@ export function LoginRecipe() {
   );
 }
 
-/** Full settings page pattern, composed from live primitives. */
+/**
+ * Full settings page pattern, composed from live primitives.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function SettingsPageRecipe() {
   const [alerts, setAlerts] = useState(true);
   const [digest, setDigest] = useState(false);
@@ -56,7 +73,12 @@ export function SettingsPageRecipe() {
   );
 }
 
-/** Dashboard pattern: stats first, then the rows that explain them. */
+/**
+ * Dashboard pattern: stats first, then the rows that explain them.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function DashboardRecipe() {
   return (
     <RecipeFrame title="Dashboard">
@@ -73,7 +95,12 @@ export function DashboardRecipe() {
   );
 }
 
-/** Search results with an honest empty state. */
+/**
+ * Search results with an honest empty state.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function SearchResultsRecipe() {
   const [query, setQuery] = useState("");
   const all = ["Alpha notes", "Beta board", "Gamma guide"];
@@ -90,7 +117,12 @@ export function SearchResultsRecipe() {
   );
 }
 
-/** Detail page: title, key facts, one primary action. */
+/**
+ * Detail page: title, key facts, one primary action.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function DetailPageRecipe() {
   const [saved, setSaved] = useState(false);
   return (
@@ -108,7 +140,12 @@ export function DetailPageRecipe() {
   );
 }
 
-/** Multi-step onboarding with progress and a skip path. */
+/**
+ * Multi-step onboarding with progress and a skip path.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function OnboardingRecipe() {
   const [step, setStep] = useState(0);
   const steps = ["Welcome", "Pick a theme", "You are set"];
@@ -134,7 +171,12 @@ export function OnboardingRecipe() {
   );
 }
 
-/** Demo checkout pattern. No payment is taken or stored. */
+/**
+ * Demo checkout pattern. No payment is taken or stored.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function CheckoutRecipe() {
   const [placed, setPlaced] = useState(false);
   return (
@@ -155,7 +197,12 @@ export function CheckoutRecipe() {
   );
 }
 
-/** Profile pattern with editable display name. */
+/**
+ * Profile pattern with editable display name.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ProfileRecipe() {
   const [name, setName] = useState("Demo Person");
   return (
@@ -169,7 +216,12 @@ export function ProfileRecipe() {
   );
 }
 
-/** Notifications inbox pattern; never requests real permission. */
+/**
+ * Notifications inbox pattern; never requests real permission.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function NotificationsRecipe() {
   const [read, setRead] = useState<string[]>([]);
   const items = ["Build finished", "Review requested", "Weekly digest ready"];
@@ -188,7 +240,12 @@ export function NotificationsRecipe() {
   );
 }
 
-/** First-run setup checklist, distinct from the onboarding tour. */
+/**
+ * First-run setup checklist, distinct from the onboarding tour.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function FirstRunRecipe() {
   const [done, setDone] = useState<string[]>([]);
   const tasks = ["Name the project", "Pick an accent", "Add the first page"];

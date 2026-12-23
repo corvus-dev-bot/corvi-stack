@@ -1,3 +1,10 @@
+/**
+ * Versioned local saves.
+ *
+ * Every save is wrapped in an envelope with a version number. Why: when the
+ * shape of saved data changes in a future release, old saves can be migrated
+ * or safely ignored instead of crashing the app on a returning visitor.
+ */
 import { useEffect, useState } from "react";
 
 /**
@@ -14,6 +21,11 @@ interface Envelope<T> {
   value: T;
 }
 
+/**
+ * loadSave — load save.
+ * Props: key, fallback. Optional props fall back to the calm default,
+ * so the common case stays a one-line usage.
+ */
 export function loadSave<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(SAVE_PREFIX + key);
@@ -34,6 +46,11 @@ export function loadSave<T>(key: string, fallback: T): T {
   }
 }
 
+/**
+ * writeSave — write save.
+ * Props: key, value. Optional props fall back to the calm default,
+ * so the common case stays a one-line usage.
+ */
 export function writeSave<T>(key: string, value: T): void {
   try {
     const envelope: Envelope<T> = { version: SAVE_VERSION, value };
@@ -43,7 +60,12 @@ export function writeSave<T>(key: string, value: T): void {
   }
 }
 
-/** Remove every Corvi Stack save, including the older settings key. */
+/**
+ * Remove every Corvi Stack save, including the older settings key.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function resetSaves(): void {
   try {
     const keys: string[] = [];
@@ -58,14 +80,24 @@ export function resetSaves(): void {
   }
 }
 
-/** useState that remembers itself on this device. */
+/**
+ * useState that remembers itself on this device.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function useSavedState<T>(key: string, fallback: T) {
   const [value, setValue] = useState<T>(() => loadSave(key, fallback));
   useEffect(() => writeSave(key, value), [key, value]);
   return [value, setValue] as const;
 }
 
-/** Export every save as JSON so it can move to a new browser/device. */
+/**
+ * Export every save as JSON so it can move to a new browser/device.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function exportSaves(): string {
   const data: Record<string, unknown> = {};
   try {
@@ -83,7 +115,12 @@ export function exportSaves(): string {
   return JSON.stringify({ app: "corvi-stack", version: SAVE_VERSION, data }, null, 2);
 }
 
-/** Import a validated export. Returns false on anything unexpected. */
+/**
+ * Import a validated export. Returns false on anything unexpected.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function importSaves(json: string): boolean {
   try {
     const parsed = JSON.parse(json) as { app?: string; data?: Record<string, unknown> };

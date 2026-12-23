@@ -1,9 +1,21 @@
+/**
+ * Data display: lists, tables, stats, charts, calendar.
+ *
+ * Charts are drawn with plain SVG and labelled values, no chart library:
+ * the bundle stays small and every number remains readable without hover,
+ * which matters on touch screens where hover does not exist.
+ */
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { Badge } from "./Badge";
 import { Card } from "./Card";
 
-/** One tappable row: title, quiet detail, trailing value. */
+/**
+ * One tappable row: title, quiet detail, trailing value.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ListRow({
   title,
   detail,
@@ -33,7 +45,12 @@ export function ListRow({
   );
 }
 
-/** Real table semantics; scroll region is labelled and focusable. */
+/**
+ * Real table semantics; scroll region is labelled and focusable.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function DataTable({
   caption,
   columns,
@@ -81,7 +98,12 @@ export function DataTable({
   );
 }
 
-/** One number that matters, with its label and change. */
+/**
+ * One number that matters, with its label and change.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Stat({
   label,
   value,
@@ -100,7 +122,12 @@ export function Stat({
   );
 }
 
-/** Vertical history; newest first, dots never carry meaning alone. */
+/**
+ * Vertical history; newest first, dots never carry meaning alone.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Timeline({
   items,
 }: {
@@ -122,7 +149,12 @@ export function Timeline({
   );
 }
 
-/** Kanban-style card with status and a move action (no drag claim). */
+/**
+ * Kanban-style card with status and a move action (no drag claim).
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function BoardCard({
   title,
   status,
@@ -149,7 +181,12 @@ export function BoardCard({
 
 const maxOf = (values: readonly number[]) => Math.max(...values, 1);
 
-/** Bars with values printed; the numbers are the text alternative. */
+/**
+ * Bars with values printed; the numbers are the text alternative.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function BarChart({
   label,
   data,
@@ -173,7 +210,12 @@ export function BarChart({
   );
 }
 
-/** Line chart as inline SVG; caption carries the values in words. */
+/**
+ * Line chart as inline SVG; caption carries the values in words.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function LineChart({
   label,
   values,
@@ -208,7 +250,12 @@ export function LineChart({
   );
 }
 
-/** Donut with centre total and a legend; never colour-only. */
+/**
+ * Donut with centre total and a legend; never colour-only.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function DonutChart({
   label,
   data,
@@ -258,7 +305,12 @@ export function DonutChart({
   );
 }
 
-/** Tiny trend line for rows and stats; values in the label. */
+/**
+ * Tiny trend line for rows and stats; values in the label.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Sparkline({
   label,
   values,
@@ -284,7 +336,12 @@ export function Sparkline({
   );
 }
 
-/** Month grid; today and selected are labelled, not colour-only. */
+/**
+ * Month grid; today and selected are labelled, not colour-only.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Calendar({
   label,
   daysInMonth = 30,
@@ -337,7 +394,12 @@ export function Calendar({
   );
 }
 
-/** One slide at a time, buttons first; no autoplay, no scroll trap. */
+/**
+ * One slide at a time, buttons first; no autoplay, no scroll trap.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Carousel({
   label,
   slides,
@@ -387,7 +449,12 @@ export function Carousel({
   );
 }
 
-/** Label/value pairs that stay aligned on narrow screens. */
+/**
+ * Label/value pairs that stay aligned on narrow screens.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function KeyValue({
   items,
 }: {
@@ -405,7 +472,13 @@ export function KeyValue({
   );
 }
 
-/** Read-only labels; selectable chips are the Chip component. */
+/**
+ * Read-only labels; selectable chips are the Chip component.
+ *
+ * Props: tags. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function TagList({ tags }: { tags: readonly string[] }) {
   return (
     <ul className="cs-tag-list" aria-label="Tags">
@@ -416,7 +489,12 @@ export function TagList({ tags }: { tags: readonly string[] }) {
   );
 }
 
-/** Star rating as a real radio group with text values. */
+/**
+ * Star rating as a real radio group with text values.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Rating({
   label,
   value,

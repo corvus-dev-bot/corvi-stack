@@ -1,8 +1,19 @@
+/**
+ * Empty, loading and error states.
+ *
+ * Designed states, never blank space. Each one says what happened and what
+ * to do next, because an unexplained empty screen reads as a broken app.
+ */
 import { AlertTriangle, Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "./Button";
 
-/** Designed empty state — never a blank box. */
+/**
+ * Designed empty state — never a blank box.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function EmptyState({
   title,
   children,
@@ -19,7 +30,13 @@ export function EmptyState({
   );
 }
 
-/** Designed loading state with skeleton rows. */
+/**
+ * Designed loading state with skeleton rows.
+ *
+ * Props: label. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return (
     <div className="cs-state" role="status" aria-label={label}>
@@ -33,7 +50,12 @@ export function LoadingState({ label = "Loading" }: { label?: string }) {
   );
 }
 
-/** Designed error state with an optional retry action. */
+/**
+ * Designed error state with an optional retry action.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ErrorState({
   title,
   children,

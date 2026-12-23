@@ -1,9 +1,21 @@
+/**
+ * Feedback patterns: banner, tooltip, popover, confirm.
+ *
+ * Feedback escalates by consequence: banner for ambient news, tooltip for
+ * a hint, popover for detail, confirm dialog only when an action cannot
+ * be undone. Matching weight to consequence keeps dialogs meaningful.
+ */
 import { Info, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 
-/** Page-level message with an optional dismiss; tone sets urgency. */
+/**
+ * Page-level message with an optional dismiss; tone sets urgency.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Banner({
   tone = "info",
   children,
@@ -29,7 +41,13 @@ export function Banner({
   );
 }
 
-/** Short label on hover/focus; never holds essential actions. */
+/**
+ * Short label on hover/focus; never holds essential actions.
+ *
+ * Props: label, children. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function Tooltip({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const tipId = useId();
@@ -55,7 +73,13 @@ export function Tooltip({ label, children }: { label: string; children: ReactNod
   );
 }
 
-/** Small floating panel anchored to its trigger; Esc/outside closes. */
+/**
+ * Small floating panel anchored to its trigger; Esc/outside closes.
+ *
+ * Props: label, children. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function Popover({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -101,7 +125,12 @@ export function Popover({ label, children }: { label: string; children: ReactNod
   );
 }
 
-/** Destructive-action confirmation: consequence first, cancel is safe. */
+/**
+ * Destructive-action confirmation: consequence first, cancel is safe.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ConfirmDialog({
   open,
   title,

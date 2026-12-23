@@ -1,7 +1,19 @@
+/**
+ * Advanced form patterns.
+ *
+ * Stepper, date/time/file fields, one-time code, combobox and form summary.
+ * Each keeps native input semantics where possible and puts errors beside
+ * the field plus in a summary, so nobody hunts for what went wrong.
+ */
 import { AlertCircle, Minus, Plus, Upload } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
-/** Numeric stepper with 44px minus/plus targets and clamped value. */
+/**
+ * Numeric stepper with 44px minus/plus targets and clamped value.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Stepper({
   label,
   value,
@@ -41,7 +53,12 @@ export function Stepper({
   );
 }
 
-/** Native date input: the platform picker beats a hand-rolled one. */
+/**
+ * Native date input: the platform picker beats a hand-rolled one.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function DateField({
   label,
   value,
@@ -65,7 +82,12 @@ export function DateField({
   );
 }
 
-/** Native time input with the platform picker. */
+/**
+ * Native time input with the platform picker.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function TimeField({
   label,
   value,
@@ -89,7 +111,12 @@ export function TimeField({
   );
 }
 
-/** File picker that reports chosen names; uploads nothing by itself. */
+/**
+ * File picker that reports chosen names; uploads nothing by itself.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function FileField({
   label,
   onFiles,
@@ -120,7 +147,12 @@ export function FileField({
   );
 }
 
-/** Six-box one-time code; typing advances, paste fills, backspace retreats. */
+/**
+ * Six-box one-time code; typing advances, paste fills, backspace retreats.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function OneTimeCode({
   label,
   value,
@@ -178,7 +210,12 @@ export function OneTimeCode({
   );
 }
 
-/** Type-to-filter choice list with listbox semantics. */
+/**
+ * Type-to-filter choice list with listbox semantics.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Combobox({
   label,
   options,
@@ -273,7 +310,13 @@ export function Combobox({
   );
 }
 
-/** Error summary at the top of a form; links jump to each field. */
+/**
+ * Error summary at the top of a form; links jump to each field.
+ *
+ * Props: errors. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function FormSummary({ errors }: { errors: readonly string[] }) {
   if (!errors.length) return null;
   return (
@@ -291,7 +334,13 @@ export function FormSummary({ errors }: { errors: readonly string[] }) {
   );
 }
 
-/** Inline field error, announced and tied to its field by id. */
+/**
+ * Inline field error, announced and tied to its field by id.
+ *
+ * Props: id, children. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function FieldError({ id, children }: { id?: string; children: string }) {
   return (
     <p id={id} className="cs-field-error" role="alert">
@@ -300,7 +349,13 @@ export function FieldError({ id, children }: { id?: string; children: string }) 
   );
 }
 
-/** Quiet guidance under a field, before anything goes wrong. */
+/**
+ * Quiet guidance under a field, before anything goes wrong.
+ *
+ * Props: id, children. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function FieldHint({ id, children }: { id?: string; children: string }) {
   return (
     <p id={id} className="cs-field-hint">

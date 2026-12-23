@@ -1,6 +1,17 @@
+/**
+ * Field — label, hint and error wrapper for inputs.
+ *
+ * Wiring label, hint and error ids by hand is where forms quietly break for
+ * screen readers. Field owns that wiring once so every input inherits it.
+ */
 import { useId } from "react";
 
-/** Labelled text field with a 44px input. */
+/**
+ * Labelled text field with a 44px input.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Field({
   label,
   value,

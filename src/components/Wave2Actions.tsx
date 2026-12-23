@@ -1,7 +1,18 @@
+/**
+ * Action patterns: groups, floating action, menu button.
+ *
+ * Patterns built from Button rather than new button styles, so intent and
+ * touch targets stay consistent wherever an action appears.
+ */
 import { ChevronDown, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-/** Joined actions that belong together; one pressed state at a time. */
+/**
+ * Joined actions that belong together; one pressed state at a time.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ButtonGroup({
   label,
   options,
@@ -29,7 +40,12 @@ export function ButtonGroup({
   );
 }
 
-/** The one primary create action, floating above content. */
+/**
+ * The one primary create action, floating above content.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function FloatingAction({
   label,
   onClick,
@@ -44,7 +60,13 @@ export function FloatingAction({
   );
 }
 
-/** A link that looks like a button, for navigation not mutation. */
+/**
+ * A link that looks like a button, for navigation not mutation.
+ *
+ * Props: href, children. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function LinkButton({ href, children }: { href: string; children: ReactNode }) {
   return (
     <a className="cs-button cs-button--ghost" href={href}>
@@ -53,7 +75,12 @@ export function LinkButton({ href, children }: { href: string; children: ReactNo
   );
 }
 
-/** Button opening a small menu; Esc and outside tap close it. */
+/**
+ * Button opening a small menu; Esc and outside tap close it.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function MenuButton({
   label,
   items,

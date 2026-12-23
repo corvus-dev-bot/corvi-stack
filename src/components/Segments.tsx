@@ -1,3 +1,10 @@
+/**
+ * Segments — peer views of one area.
+ *
+ * For switching between two to five peer views, with a sliding indicator.
+ * More than five options, or options that navigate to different places,
+ * belong in tabs or a select instead.
+ */
 import { useRef } from "react";
 
 /** Segmented pill control for a small set of choices.

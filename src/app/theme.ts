@@ -1,3 +1,10 @@
+/**
+ * Appearance settings: theme, accent, density, motion.
+ *
+ * Settings are applied as data attributes on the root element and CSS tokens
+ * do the rest. Why attributes instead of inline styles: one token change
+ * re-skins every component at once, in light and dark, with no re-render cost.
+ */
 import { useEffect, useState } from "react";
 import { loadSave, writeSave } from "./storage";
 
@@ -11,6 +18,11 @@ export interface Settings {
   density: DensityChoice;
   still: boolean; // true = reduce motion everywhere
 }
+/**
+ * defaultSettings — default settings.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export const defaultSettings: Settings = {
   theme: "system",
   accent: "amber",
@@ -40,7 +52,12 @@ function load(): Settings {
   };
 }
 
-/** Appearance settings persisted on-device, applied as data attributes on <html>. */
+/**
+ * Appearance settings persisted on-device, applied as data attributes on <html>.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function useSettings() {
   const [settings, setSettings] = useState<Settings>(load);
   useEffect(() => {

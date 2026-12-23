@@ -1,3 +1,10 @@
+/**
+ * Dialog — modal sheet with drag-to-close on mobile.
+ *
+ * On phones there is deliberately no close button: drag down or tap the
+ * backdrop, matching native sheets. Desktop keeps explicit buttons, and
+ * Escape plus a focus trap keep keyboard and screen-reader users safe.
+ */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 

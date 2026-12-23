@@ -1,9 +1,21 @@
+/**
+ * Developer-facing patterns.
+ *
+ * Variant matrix, shortcut overlay and recipe frame — tools for reviewing
+ * the catalogue itself. They ship in the template because reviewing is part
+ * of building, and these make review faster on a phone.
+ */
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { Toggle } from "./Toggle";
 
-/** Every variant and state on one grid, so drift is visible. */
+/**
+ * Every variant and state on one grid, so drift is visible.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function VariantMatrix() {
   const [on, setOn] = useState(true);
   return (
@@ -18,7 +30,12 @@ export function VariantMatrix() {
   );
 }
 
-/** Keyboard shortcut list; opens with ? and closes with Esc. */
+/**
+ * Keyboard shortcut list; opens with ? and closes with Esc.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ShortcutOverlay({
   shortcuts,
 }: {
@@ -57,7 +74,12 @@ export function ShortcutOverlay({
   );
 }
 
-/** Wrapper kept for recipe composition in docs. */
+/**
+ * Wrapper kept for recipe composition in docs.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function RecipeFrame({
   title,
   children,

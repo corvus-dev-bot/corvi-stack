@@ -1,3 +1,11 @@
+/**
+ * App shell and documentation pages.
+ *
+ * Owns the four-tab navigation (Start, Components, Forma, GitHub), the short
+ * one-topic pages behind chip rows, settings, glossary, catalogue and review
+ * checklist. State that should survive a reload goes through local saves;
+ * everything else stays in component state so pages remain easy to reason about.
+ */
 import {
   Blocks,
   Bookmark,
@@ -221,6 +229,11 @@ const checklistItems = [
   "Live page verified after deploy",
 ];
 
+/**
+ * App — app.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function App() {
   const { settings, update, reset } = useSettings();
   const { page, go } = usePage();

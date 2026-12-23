@@ -1,3 +1,10 @@
+/**
+ * Catalogue demo pages and the finished project tree.
+ *
+ * Each exported page is a short, tappable proof of one catalogue family.
+ * Pages compose primitives only — if a demo needs new behaviour, the behaviour
+ * belongs in a component first so the catalogue stays reusable, not page-bound.
+ */
 import { useState } from "react";
 import {
   AudioPlayer,
@@ -115,6 +122,11 @@ export function ActionsPage() {
   );
 }
 
+/**
+ * FormsWave2 — forms wave2.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function FormsWave2() {
   const [count, setCount] = useState(2);
   const [date, setDate] = useState("2027-01-15");
@@ -154,6 +166,11 @@ export function FormsWave2() {
   );
 }
 
+/**
+ * NavigationPage — navigation page.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function NavigationPage() {
   const [page, setPage] = useState(2);
   const [trail, setTrail] = useState("Components");
@@ -193,6 +210,11 @@ export function NavigationPage() {
   );
 }
 
+/**
+ * FeedbackWave2 — feedback wave2.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function FeedbackWave2() {
   const [banner, setBanner] = useState(true);
   const [confirm, setConfirm] = useState(false);
@@ -248,6 +270,11 @@ export function FeedbackWave2() {
   );
 }
 
+/**
+ * DataPage — data page.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function DataPage() {
   const [day, setDay] = useState(15);
   const [rating, setRating] = useState(4);
@@ -336,6 +363,11 @@ export function DataPage() {
   );
 }
 
+/**
+ * LayoutPage — layout page.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function LayoutPage() {
   return (
     <>
@@ -370,6 +402,11 @@ export function LayoutPage() {
   );
 }
 
+/**
+ * MediaPage — media page.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function MediaPage() {
   const [opened, setOpened] = useState("No file opened");
   return (
@@ -415,6 +452,11 @@ export function MediaPage() {
   );
 }
 
+/**
+ * RecipesPage — recipes page.
+ * Takes no props; composition and local state carry the variation,
+ * which keeps call sites declarative and easy to review.
+ */
 export function RecipesPage() {
   return (
     <>
@@ -558,7 +600,12 @@ function TreeBranch({ node, depth }: { node: TreeNode; depth: number }) {
   );
 }
 
-/** Finished project tree, annotated; tap folders to expand on mobile. */
+/**
+ * Finished project tree, annotated; tap folders to expand on mobile.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ProjectTreePage() {
   return (
     <>

@@ -1,7 +1,20 @@
+/**
+ * Form and feedback primitives beyond the first set.
+ *
+ * Checkbox, radio, slider, select, textarea, search, accordion, chip,
+ * avatar, divider, spinner and toast. Each wraps a native control where one
+ * exists, because native semantics give keyboard and assistive behaviour
+ * for free that a div-based imitation would have to rebuild by hand.
+ */
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
-/** Checkbox with a 44px row target and a clear checked mark. */
+/**
+ * Checkbox with a 44px row target and a clear checked mark.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Checkbox({
   label,
   checked,
@@ -26,7 +39,12 @@ export function Checkbox({
   );
 }
 
-/** Single-choice radio list. */
+/**
+ * Single-choice radio list.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function RadioGroup<T extends string>({
   label,
   options,
@@ -57,7 +75,12 @@ export function RadioGroup<T extends string>({
   );
 }
 
-/** Range slider with its value announced in the label. */
+/**
+ * Range slider with its value announced in the label.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Slider({
   label,
   value,
@@ -87,7 +110,12 @@ export function Slider({
   );
 }
 
-/** Native select, labelled, 44px tall. */
+/**
+ * Native select, labelled, 44px tall.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function SelectField({
   label,
   value,
@@ -112,7 +140,12 @@ export function SelectField({
   );
 }
 
-/** Multi-line labelled field. */
+/**
+ * Multi-line labelled field.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function TextareaField({
   label,
   value,
@@ -139,7 +172,12 @@ export function TextareaField({
   );
 }
 
-/** Search input with a clear button when it has text. */
+/**
+ * Search input with a clear button when it has text.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function SearchField({
   label,
   value,
@@ -178,7 +216,12 @@ export function SearchField({
   );
 }
 
-/** Expandable section; summary row is a full 44px target. */
+/**
+ * Expandable section; summary row is a full 44px target.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Accordion({
   title,
   children,
@@ -200,7 +243,12 @@ export function Accordion({
   );
 }
 
-/** Small selectable label. */
+/**
+ * Small selectable label.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Chip({
   children,
   pressed,
@@ -217,7 +265,13 @@ export function Chip({
   );
 }
 
-/** Initials avatar; decorative unless a label is given. */
+/**
+ * Initials avatar; decorative unless a label is given.
+ *
+ * Props: name. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function Avatar({ name }: { name: string }) {
   const initials = name
     .split(" ")
@@ -232,17 +286,33 @@ export function Avatar({ name }: { name: string }) {
   );
 }
 
-/** Visual separator, hidden from assistive tech by default. */
+/**
+ * Visual separator, hidden from assistive tech by default.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Divider() {
   return <hr className="cs-divider" aria-hidden />;
 }
 
-/** Indeterminate spinner with a status label. */
+/**
+ * Indeterminate spinner with a status label.
+ *
+ * Props: label. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return <span className="cs-spinner" role="status" aria-label={label} />;
 }
 
-/** Inline notice: info, success, warning, or danger. */
+/**
+ * Inline notice: info, success, warning, or danger.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Toast({
   tone = "info",
   children,

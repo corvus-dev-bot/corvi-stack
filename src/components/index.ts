@@ -1,3 +1,9 @@
+/**
+ * Public component exports.
+ *
+ * One import surface for the whole catalogue. Pages import from here so a
+ * component can move files internally without breaking every call site.
+ */
 // Public primitive surface for Corvi Stack.
 export { Badge } from "./Badge";
 export { Button } from "./Button";

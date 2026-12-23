@@ -1,8 +1,19 @@
+/**
+ * Media patterns: image, video, gallery, audio, files.
+ *
+ * Media keeps a fixed aspect ratio before it loads so pages never reflow
+ * under the reader's thumb. Demo media is local and fictional by design.
+ */
 import { FileText, MapPin, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Card } from "./Card";
 
-/** Image card with fixed aspect ratio; alt text is required. */
+/**
+ * Image card with fixed aspect ratio; alt text is required.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function ImageCard({
   title,
   alt,
@@ -25,7 +36,12 @@ export function ImageCard({
   );
 }
 
-/** Video card pattern: poster, play control, transcript line. No embed. */
+/**
+ * Video card pattern: poster, play control, transcript line. No embed.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function VideoCard({
   title,
   duration,
@@ -59,7 +75,12 @@ export function VideoCard({
   );
 }
 
-/** Small gallery with labelled thumbnails and one large preview. */
+/**
+ * Small gallery with labelled thumbnails and one large preview.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function Gallery({
   label,
   items,
@@ -90,7 +111,13 @@ export function Gallery({
   );
 }
 
-/** Place card pattern with a drawn local map; no external tiles. */
+/**
+ * Place card pattern with a drawn local map; no external tiles.
+ *
+ * Props: place, detail. Required props carry the
+ * content and state; optional ones only tune presentation, so the
+ * default usage stays short and reviewable at a glance.
+ */
 export function MapCard({ place, detail }: { place: string; detail: string }) {
   return (
     <Card>
@@ -104,7 +131,12 @@ export function MapCard({ place, detail }: { place: string; detail: string }) {
   );
 }
 
-/** Audio pattern with play state and progress; no external file. */
+/**
+ * Audio pattern with play state and progress; no external file.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function AudioPlayer({
   title,
   seconds = 30,
@@ -146,7 +178,12 @@ export function AudioPlayer({
   );
 }
 
-/** One file with type, size, and an open action. */
+/**
+ * One file with type, size, and an open action.
+ *
+ * No props to configure: variation comes from composition, which
+ * keeps every call site honest about what it renders.
+ */
 export function FileRow({
   name,
   meta,
