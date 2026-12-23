@@ -41,6 +41,17 @@ import {
   Toggle,
 } from "../components";
 import { catalogue, catalogueCounts } from "../data/catalogue";
+import {
+  ActionsPage,
+  DataPage,
+  FeedbackWave2,
+  FormsWave2,
+  LayoutPage,
+  MediaPage,
+  NavigationPage,
+  ProjectTreePage,
+  RecipesPage,
+} from "./Wave2Pages";
 import demo from "../data/demo.json";
 import {
   exportSaves,
@@ -77,12 +88,19 @@ const subPages = [
   { id: "feedback", label: "Feedback" },
   { id: "motion", label: "Motion" },
   { id: "states", label: "States" },
+  { id: "actions", label: "Actions" },
+  { id: "navigation", label: "Navigation" },
+  { id: "data", label: "Data" },
+  { id: "layout", label: "Layout" },
+  { id: "media", label: "Media" },
+  { id: "recipes", label: "Recipes" },
 ] as const;
 const guidePages = [
   { id: "github", label: "GitHub" },
   { id: "practice", label: "Best practice" },
   { id: "plan", label: "Build plan" },
   { id: "review", label: "Review" },
+  { id: "tree", label: "Project tree" },
 ] as const;
 const pages = [
   { id: "start", label: "Start" },
@@ -772,6 +790,8 @@ export function App() {
           </>
         ) : null}
 
+        {page === "forms" ? <FormsWave2 /> : null}
+
         {page === "feedback" ? (
           <>
             <h1>Feedback</h1>
@@ -820,6 +840,8 @@ export function App() {
             </div>
           </>
         ) : null}
+
+        {page === "feedback" ? <FeedbackWave2 /> : null}
 
         {page === "motion" ? (
           <>
@@ -895,6 +917,14 @@ export function App() {
             </div>
           </>
         ) : null}
+
+        {page === "actions" ? <ActionsPage /> : null}
+        {page === "navigation" ? <NavigationPage /> : null}
+        {page === "data" ? <DataPage /> : null}
+        {page === "layout" ? <LayoutPage /> : null}
+        {page === "media" ? <MediaPage /> : null}
+        {page === "recipes" ? <RecipesPage /> : null}
+        {page === "tree" ? <ProjectTreePage /> : null}
 
         {page === "github" ? (
           <>

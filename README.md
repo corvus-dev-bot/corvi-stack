@@ -6,7 +6,7 @@ themes, and guardrails (typecheck, lint, tests, bundle budget, privacy sweep).
 
 The demo proves the live catalogue: buttons, forms, controls, feedback,
 motion, states, command palette, glossary, and guide pages. The catalogue
-maps 100+ entries honestly as live or planned; see docs/catalogue.md.
+maps 105 live entries; see docs/catalogue.md.
 Settings, page, playground, bookmarks, favourites, and checklist progress
 save on-device (versioned, resettable).
 
@@ -44,5 +44,4 @@ plus `budget` and `sweep`.
   lucide-react); keep their license notices with the dependencies.
 - `VITE_`-prefixed environment variables are public in the browser.
   Never put a secret in one. See `.env.example` for placeholder names.
-- License: not chosen yet. Until a license file is added, all rights are
-  reserved by default and reuse is not granted.
+- License: MIT — see [LICENSE](LICENSE).

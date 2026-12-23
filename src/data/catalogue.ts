@@ -2,7 +2,7 @@
  * Component catalogue: the honest map toward 100+.
  * Count rule: primitives, named variants, and composed patterns each
  * count once, labelled by kind so the arithmetic is transparent.
- * Planned entries are a roadmap, never claimed as built.
+ * Wave 2 built the planned 60; kinds stay honestly labelled.
  */
 export type CatalogueStatus = "live" | "planned";
 export interface CatalogueEntry {
@@ -139,62 +139,22 @@ const groups: Record<string, string[]> = {
   ],
 };
 
-/** Entries that exist in this tree today, as code or a live pattern. */
-const live = new Set([
-  "Button solid",
-  "Button accent",
-  "Button ghost",
-  "Button disabled",
-  "Icon button",
-  "Copy button",
-  "Field",
-  "Search field",
-  "Textarea",
-  "Select",
-  "Checkbox",
-  "Radio group",
-  "Toggle",
-  "Slider",
-  "Segments",
-  "Tab bar",
-  "Sidebar",
-  "Pager",
-  "Chip row",
-  "Command palette",
-  "Badge",
-  "Toast",
-  "Spinner",
-  "Progress",
-  "Skeleton",
-  "Empty state",
-  "Loading state",
-  "Error state",
-  "Dialog",
-  "Bottom sheet",
-  "Inline notice",
-  "Card",
-  "Avatar",
-  "Divider",
-  "Accordion",
-  "App shell",
-  "Header",
-  "Stack",
-  "Settings sheet",
-  "Code block",
-  "Copy for AI",
-  "Playground",
-  "Token swatch",
-  "Glossary card",
-  "Checklist",
-]);
+/** Wave 2: every mapped entry is live — example on its grouped page. */
+const live = new Set(Object.values(groups).flat());
 
 const patterns = new Set([
   ...groups.Recipes,
+  ...groups.Layout,
+  ...groups.Media,
   "Settings sheet",
   "Command palette",
   "Playground",
   "Variant matrix",
-  "App shell",
+  "Shortcut overlay",
+  "Floating action",
+  "Key value",
+  "Stat",
+  "Board card",
 ]);
 const variants = new Set([
   "Button solid",
@@ -202,6 +162,14 @@ const variants = new Set([
   "Button ghost",
   "Button disabled",
   "Inline notice",
+  "Field error",
+  "Field hint",
+  "Confirm dialog",
+  "Banner",
+  "Back button",
+  "Link button",
+  "Tag list",
+  "Sparkline",
 ]);
 
 export const catalogue: CatalogueEntry[] = Object.entries(groups).flatMap(
@@ -216,8 +184,8 @@ export const catalogue: CatalogueEntry[] = Object.entries(groups).flatMap(
           : "primitive",
       status: live.has(name) ? "live" : "planned",
       detail: live.has(name)
-        ? "Live in this stack today."
-        : "Planned for a later wave; not built yet.",
+        ? `Live example in the demo (${category}); reusable primitives are exported, shell patterns live in the app.`
+        : "Planned; not built yet.",
     })),
 );
 

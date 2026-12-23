@@ -1,0 +1,587 @@
+import { useState } from "react";
+import {
+  AudioPlayer,
+  BackButton,
+  Banner,
+  BarChart,
+  BoardCard,
+  Breadcrumbs,
+  ButtonGroup,
+  Calendar,
+  Carousel,
+  Card,
+  CheckoutRecipe,
+  Cluster,
+  Combobox,
+  ConfirmDialog,
+  Container,
+  DashboardRecipe,
+  DataTable,
+  DateField,
+  DetailPageRecipe,
+  DonutChart,
+  FieldError,
+  FieldHint,
+  FileField,
+  FileRow,
+  FirstRunRecipe,
+  FloatingAction,
+  Footer,
+  FormSummary,
+  Gallery,
+  Grid,
+  Hero,
+  ImageCard,
+  KeyValue,
+  LineChart,
+  LinkButton,
+  ListRow,
+  LoginRecipe,
+  MapCard,
+  MenuButton,
+  NotificationsRecipe,
+  OnboardingRecipe,
+  OneTimeCode,
+  Pagination,
+  Popover,
+  ProfileRecipe,
+  Rating,
+  SearchResultsRecipe,
+  Section,
+  SettingsPageRecipe,
+  ShortcutOverlay,
+  SkipLink,
+  Sparkline,
+  Stat,
+  Stepper,
+  Tabs,
+  TagList,
+  TimeField,
+  Timeline,
+  Tooltip,
+  VariantMatrix,
+  VideoCard,
+} from "../components";
+import { Button } from "../components/Button";
+
+/** Wave 2 grouped demo pages: every planned entry, live and tappable. */
+
+export function ActionsPage() {
+  const [group, setGroup] = useState("Day");
+  const [picked, setPicked] = useState("Nothing picked yet");
+  return (
+    <>
+      <h1>Actions</h1>
+      <p className="lede">Grouped, floating, link, and menu actions — 44px targets.</p>
+      <div className="stack stagger">
+        <Card>
+          <h2>Button group</h2>
+          <ButtonGroup
+            label="Range"
+            options={["Day", "Week", "Month"]}
+            value={group}
+            onChange={setGroup}
+          />
+          <p className="muted">Showing: {group}</p>
+        </Card>
+        <Card>
+          <h2>Floating action + link button</h2>
+          <div className="cs-cluster">
+            <FloatingAction
+              label="New note"
+              onClick={() => setPicked("New note tapped")}
+            />
+            <LinkButton href="#/catalogue">Browse catalogue</LinkButton>
+          </div>
+          <p className="muted" aria-live="polite">
+            {picked}
+          </p>
+        </Card>
+        <Card>
+          <h2>Menu button</h2>
+          <MenuButton
+            label="More actions"
+            items={["Rename", "Duplicate", "Archive"]}
+            onSelect={setPicked}
+          />
+          <p className="muted">Esc or tap away closes. Last pick: {picked}</p>
+        </Card>
+        <Card>
+          <h2>Variant matrix</h2>
+          <VariantMatrix />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+export function FormsWave2() {
+  const [count, setCount] = useState(2);
+  const [date, setDate] = useState("2027-01-15");
+  const [time, setTime] = useState("09:30");
+  const [code, setCode] = useState("");
+  const [fruit, setFruit] = useState("Apple");
+  return (
+    <div className="stack stagger" style={{ marginTop: 16 }}>
+      <Card>
+        <h2>Stepper</h2>
+        <Stepper label="Guests" value={count} onChange={setCount} min={1} max={8} />
+      </Card>
+      <Card>
+        <h2>Date, time, file</h2>
+        <DateField label="Date" value={date} onChange={setDate} />
+        <TimeField label="Time" value={time} onChange={setTime} />
+        <FileField label="Attachment" />
+        <FieldHint>Native pickers; nothing uploads from this demo.</FieldHint>
+      </Card>
+      <Card>
+        <h2>One-time code + combobox</h2>
+        <OneTimeCode label="Demo code" value={code} onChange={setCode} />
+        <Combobox
+          label="Fruit"
+          options={["Apple", "Apricot", "Banana", "Cherry"]}
+          value={fruit}
+          onChange={setFruit}
+        />
+      </Card>
+      <Card>
+        <h2>Summary, error, hint</h2>
+        <FormSummary errors={["Email needs an @ sign"]} />
+        <FieldError>Email needs an @ sign.</FieldError>
+        <FieldHint>Hints arrive before errors, quietly.</FieldHint>
+      </Card>
+    </div>
+  );
+}
+
+export function NavigationPage() {
+  const [page, setPage] = useState(2);
+  const [trail, setTrail] = useState("Components");
+  return (
+    <>
+      <SkipLink targetId="main" />
+      <h1>Navigation</h1>
+      <p className="lede">Breadcrumbs, pagination, tabs, back, skip link.</p>
+      <div className="stack stagger">
+        <Card>
+          <Breadcrumbs trail={["Start", "Components", trail]} onNavigate={setTrail} />
+          <BackButton label="Back to catalogue" />
+        </Card>
+        <Card>
+          <h2>Pagination</h2>
+          <Pagination page={page} pages={5} onChange={setPage} />
+          <p className="muted">Page {page} of 5</p>
+        </Card>
+        <Card>
+          <Tabs
+            label="Demo tabs"
+            tabs={[
+              {
+                label: "Overview",
+                content: <p className="muted">Peer views, arrow keys move.</p>,
+              },
+              {
+                label: "Details",
+                content: <p className="muted">Second panel, same area.</p>,
+              },
+              { label: "History", content: <p className="muted">Third panel.</p> },
+            ]}
+          />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+export function FeedbackWave2() {
+  const [banner, setBanner] = useState(true);
+  const [confirm, setConfirm] = useState(false);
+  const [result, setResult] = useState("Nothing deleted");
+  return (
+    <div className="stack stagger" style={{ marginTop: 16 }}>
+      {banner ? (
+        <Banner onDismiss={() => setBanner(false)}>
+          A new version is ready when you are.
+        </Banner>
+      ) : null}
+      <Card>
+        <h2>Tooltip + popover</h2>
+        <div className="cs-cluster">
+          <Tooltip label="Saves on this device">
+            <Button variant="ghost">Hover or focus me</Button>
+          </Tooltip>
+          <Popover label="Why local saves?">
+            Settings stay on-device: versioned, exportable, resettable.
+          </Popover>
+        </div>
+      </Card>
+      <Card>
+        <h2>Confirm dialog</h2>
+        <Button variant="ghost" onClick={() => setConfirm(true)}>
+          Delete demo item
+        </Button>
+        <p className="muted" aria-live="polite">
+          {result}
+        </p>
+        <ConfirmDialog
+          open={confirm}
+          title="Delete demo item?"
+          body="This demo item will be removed. This cannot be undone."
+          onCancel={() => setConfirm(false)}
+          onConfirm={() => {
+            setConfirm(false);
+            setResult("Demo item deleted");
+          }}
+        />
+      </Card>
+      <Card>
+        <h2>Shortcut overlay</h2>
+        <ShortcutOverlay
+          shortcuts={[
+            { keys: "Ctrl/⌘ K", action: "Command palette" },
+            { keys: "?", action: "This overlay" },
+            { keys: "Esc", action: "Close popup" },
+          ]}
+        />
+      </Card>
+    </div>
+  );
+}
+
+export function DataPage() {
+  const [day, setDay] = useState(15);
+  const [rating, setRating] = useState(4);
+  const [board, setBoard] = useState("To do");
+  return (
+    <>
+      <h1>Data</h1>
+      <p className="lede">
+        Rows, tables, charts with values in words, calendar, carousel.
+      </p>
+      <div className="stack stagger">
+        <Card>
+          <ListRow
+            title="List row"
+            detail="Title, detail, trailing value"
+            trailing={<Sparkline label="Trend" values={[2, 4, 3, 6, 8]} />}
+          />
+          <KeyValue
+            items={[
+              { label: "Status", value: "Live" },
+              { label: "Kind", value: "Primitive" },
+            ]}
+          />
+          <TagList tags={["calm", "phone-first", "local"]} />
+          <Rating label="Demo rating" value={rating} onChange={setRating} />
+        </Card>
+        <Card>
+          <DataTable
+            caption="Demo scores"
+            columns={["Name", "Score"]}
+            rows={[
+              ["Alpha", "12"],
+              ["Beta", "9"],
+            ]}
+          />
+          <div className="cs-grid">
+            <Stat label="Live entries" value="105" change="Wave 2 complete" />
+            <Stat label="Planned" value="0" change="Honest count" />
+          </div>
+        </Card>
+        <Card>
+          <h2>Charts</h2>
+          <BarChart
+            label="Weekly builds"
+            data={[
+              { label: "Mon", value: 4 },
+              { label: "Tue", value: 7 },
+              { label: "Wed", value: 5 },
+            ]}
+          />
+          <LineChart label="Commits" values={[2, 5, 4, 8, 7]} />
+          <DonutChart
+            label="Catalogue kinds"
+            data={[
+              { label: "Primitives", value: 58 },
+              { label: "Patterns + variants", value: 47 },
+            ]}
+          />
+        </Card>
+        <Card>
+          <Timeline
+            items={[
+              { when: "Today", title: "Wave 2 live", detail: "Planned 60 built" },
+              { when: "Earlier", title: "Wave 1", detail: "45 live, 60 planned" },
+            ]}
+          />
+          <BoardCard
+            title="Ship Wave 2"
+            status={board}
+            onMove={() => setBoard(board === "To do" ? "Doing" : "Done")}
+          />
+        </Card>
+        <Card>
+          <h2>Calendar + carousel</h2>
+          <Calendar label="January" selected={day} onSelect={setDay} />
+          <Carousel
+            label="Demo carousel"
+            slides={[
+              { title: "First slide", detail: "Buttons work without swipe." },
+              { title: "Second slide", detail: "No autoplay, ever." },
+            ]}
+          />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+export function LayoutPage() {
+  return (
+    <>
+      <h1>Layout</h1>
+      <p className="lede">Container, section, cluster, grid, hero, footer.</p>
+      <div className="stack stagger">
+        <Hero
+          title="Build calm, ship premium"
+          detail="One promise, one action, saffron amber accent."
+          actionLabel="Start building"
+        />
+        <Container>
+          <Section title="Section in a container">
+            <Cluster>
+              <Button>Solid</Button>
+              <Button variant="ghost">Ghost</Button>
+            </Cluster>
+            <Grid>
+              <Stat label="Grid cell" value="1" />
+              <Stat label="Grid cell" value="2" />
+            </Grid>
+          </Section>
+        </Container>
+        <Footer>
+          <span>
+            Corvi Stack demo footer — static page-end content, not navigation.
+          </span>
+          <span>Local saves only. No tracking.</span>
+        </Footer>
+      </div>
+    </>
+  );
+}
+
+export function MediaPage() {
+  const [opened, setOpened] = useState("No file opened");
+  return (
+    <>
+      <h1>Media</h1>
+      <p className="lede">
+        Local patterns only: no external embeds, fixed aspect ratios.
+      </p>
+      <div className="stack stagger">
+        <ImageCard
+          title="Image card"
+          alt="Amber gradient placeholder artwork"
+          caption="Alt text required, ratio fixed."
+        />
+        <VideoCard
+          title="Video card"
+          duration="0:42"
+          transcript="A calm walkthrough of the stack."
+        />
+        <Card>
+          <Gallery
+            label="Demo gallery"
+            items={[
+              { title: "First artwork", alt: "Amber gradient artwork one" },
+              { title: "Second artwork", alt: "Zinc gradient artwork two" },
+            ]}
+          />
+        </Card>
+        <MapCard place="Demo place" detail="Drawn locally; no map tiles are fetched." />
+        <AudioPlayer title="Demo audio" />
+        <Card>
+          <FileRow
+            name="notes.md"
+            meta="Markdown · 4 KB"
+            onOpen={() => setOpened("notes.md opened (demo)")}
+          />
+          <p className="muted" aria-live="polite">
+            {opened}
+          </p>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+export function RecipesPage() {
+  return (
+    <>
+      <h1>Recipes</h1>
+      <p className="lede">
+        Whole-screen patterns composed from live primitives. Demo data only.
+      </p>
+      <div className="stack stagger">
+        <LoginRecipe />
+        <SettingsPageRecipe />
+        <DashboardRecipe />
+        <SearchResultsRecipe />
+        <DetailPageRecipe />
+        <OnboardingRecipe />
+        <CheckoutRecipe />
+        <ProfileRecipe />
+        <NotificationsRecipe />
+        <FirstRunRecipe />
+      </div>
+    </>
+  );
+}
+
+interface TreeNode {
+  name: string;
+  note: string;
+  children?: TreeNode[];
+}
+
+const projectTree: TreeNode[] = [
+  {
+    name: "my-repo/",
+    note: "Finished repo root. README first, licence only if chosen.",
+    children: [
+      { name: "README.md", note: "What it is, how to run, live link. Committed." },
+      {
+        name: "CHANGELOG.md",
+        note: "Human release notes, Unreleased section. Committed.",
+      },
+      {
+        name: ".gitignore",
+        note: "Before first commit: deps, build output, secrets. Committed.",
+      },
+      {
+        name: ".env.example",
+        note: "Placeholder names only. Real .env never belongs.",
+      },
+      {
+        name: "src/",
+        note: "Source you wrote. Committed.",
+        children: [
+          { name: "app/", note: "Shell, pages, settings, local saves." },
+          {
+            name: "components/",
+            note: "Primitives, one job each, exported from index.ts.",
+          },
+          { name: "data/", note: "JSON demo/content data. Fictional in public repos." },
+          { name: "styles/", note: "Tokens (incl. motion), base, components." },
+          { name: "main.tsx", note: "Entry point only; keep it thin." },
+        ],
+      },
+      {
+        name: "tests/",
+        note: "Role-based tests beside the behaviour they prove. Committed.",
+        children: [{ name: "app.test.tsx", note: "Smoke + interaction tests." }],
+      },
+      {
+        name: "docs/",
+        note: "Catalogue, guides, glossary source. Committed.",
+        children: [{ name: "catalogue.md", note: "Honest live/planned count rule." }],
+      },
+      {
+        name: "scripts/",
+        note: "Budget, privacy sweep, checks. Committed.",
+        children: [
+          { name: "bundle-budget.mjs", note: "Fails when JS/CSS outgrows budget." },
+          { name: "privacy-sweep.mjs", note: "Scans tracked files before push." },
+        ],
+      },
+      {
+        name: ".github/",
+        note: "Automation and templates. Committed.",
+        children: [
+          { name: "workflows/checks.yml", note: "Cheap-first CI on every PR." },
+          { name: "workflows/pages.yml", note: "Deploy from main after checks." },
+          { name: "dependabot.yml", note: "Grouped updates, majors alone." },
+          { name: "pull_request_template.md", note: "What/why/how-tested + evidence." },
+        ],
+      },
+      { name: "index.html", note: "Entry document. Committed." },
+      {
+        name: "vite.config.ts",
+        note: "Build config incl. Pages base path. Committed.",
+      },
+      {
+        name: "tsconfig.json",
+        note: "TypeScript config; tsc actually runs. Committed.",
+      },
+      { name: "eslint.config.js", note: "Lint rules. Committed." },
+      { name: ".prettierrc.json", note: "Formatter config. Committed." },
+      { name: ".editorconfig", note: "Editor basics. Committed." },
+      { name: ".nvmrc", note: "Node version pin. Committed." },
+      {
+        name: "package.json",
+        note: "Scripts contract: dev/build/lint/typecheck/test. Committed.",
+      },
+      {
+        name: "package-lock.json",
+        note: "One lockfile = one package manager. Committed.",
+      },
+      {
+        name: "node_modules/",
+        note: "Generated. Never committed; recreated by install.",
+      },
+      { name: "dist/", note: "Generated build output. Never committed; CI builds it." },
+      { name: ".env", note: "Secrets. Never committed, never shared." },
+    ],
+  },
+];
+
+function TreeBranch({ node, depth }: { node: TreeNode; depth: number }) {
+  const [open, setOpen] = useState(depth === 0);
+  const hasChildren = Boolean(node.children?.length);
+  return (
+    <div style={{ marginLeft: depth * 14 }}>
+      {hasChildren ? (
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? "▾ " : "▸ "}
+          {node.name}
+        </button>
+      ) : (
+        <span className="cs-tree-leaf">· {node.name}</span>
+      )}
+      {open || !hasChildren ? <p className="cs-tree-note">{node.note}</p> : null}
+      {open && node.children
+        ? node.children.map((child) => (
+            <TreeBranch key={child.name} node={child} depth={depth + 1} />
+          ))
+        : null}
+    </div>
+  );
+}
+
+/** Finished project tree, annotated; tap folders to expand on mobile. */
+export function ProjectTreePage() {
+  return (
+    <>
+      <h1>Finished project tree</h1>
+      <p className="lede">
+        What a finished repo built from this stack looks like. Tap a folder to expand.
+        Committed vs generated vs never-belongs is labelled on every line.
+      </p>
+      <Card>
+        <div className="cs-tree">
+          {projectTree.map((node) => (
+            <TreeBranch key={node.name} node={node} depth={0} />
+          ))}
+        </div>
+      </Card>
+      <Card>
+        <h2>Rules of the tree</h2>
+        <p className="muted">
+          Commit source, tests, lockfile, docs, and config. Generate node_modules and
+          dist in CI. Secrets, real .env files, memory, and personal data never belong —
+          in any repo, public or private.
+        </p>
+      </Card>
+    </>
+  );
+}

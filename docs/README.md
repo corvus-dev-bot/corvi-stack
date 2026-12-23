@@ -4,7 +4,8 @@ Documentation for the starter template. The preview Space renders these
 pages; this folder is the source of truth.
 
 - [Getting started](../README.md) — quick start, 10-minute checklist.
-- [Catalogue](catalogue.md) — honest map toward 100+, live vs planned.
+- [Catalogue](catalogue.md) — 105 entries, all live, kinds labelled.
+- [Project tree](project-tree.md) — finished repo tree, annotated.
 - [Tokens](tokens.md) — colour, radius, motion, touch targets.
 - [Primitives](primitives.md) — components, usage, props.
 - [Motion](motion.md) — premium transitions, tokens, recipes.

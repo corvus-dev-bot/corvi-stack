@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "./components.css";
+@import "./wave2.css";
 
 /* Base layout: 360px first, never horizontal scroll. */
 * {

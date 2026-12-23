@@ -7,6 +7,9 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ### Added
 
+- Wave 2: planned 60 built live (105/105 catalogue), grouped demo
+  pages, finished project tree page and doc.
+
 - Wave 1: versioned local saves with reset, component catalogue toward
   100+ with search/filters/favourites, twelve more primitives, command
   palette, playground with copy code / copy for AI, glossary bookmarks

@@ -7,10 +7,12 @@ export function Dialog({
   title,
   children,
   onClose,
+  hideDone = false,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
+  hideDone?: boolean;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   // Mobile sheet drag: pull down past the threshold to close, else spring back.
@@ -108,9 +110,11 @@ export function Dialog({
           Close dialog
         </button>
         <div className="muted">{children}</div>
-        <div className="row cs-dialog-done" style={{ marginTop: 16 }}>
-          <Button onClick={onClose}>Done</Button>
-        </div>
+        {hideDone ? null : (
+          <div className="row cs-dialog-done" style={{ marginTop: 16 }}>
+            <Button onClick={onClose}>Done</Button>
+          </div>
+        )}
       </div>
     </div>
   );

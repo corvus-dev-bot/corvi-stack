@@ -1,0 +1,154 @@
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { useId, useRef, useState, type ReactNode } from "react";
+
+/** Where-am-I trail; last item is the current page, not a link. */
+export function Breadcrumbs({
+  trail,
+  onNavigate,
+}: {
+  trail: readonly string[];
+  onNavigate?: (label: string) => void;
+}) {
+  return (
+    <nav aria-label="Breadcrumb" className="cs-breadcrumbs">
+      <ol>
+        {trail.map((label, index) => (
+          <li key={`${label}-${index}`}>
+            {index === trail.length - 1 ? (
+              <span aria-current="page">{label}</span>
+            ) : (
+              <button type="button" onClick={() => onNavigate?.(label)}>
+                {label}
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** Page numbers with prev/next; current page announced. */
+export function Pagination({
+  page,
+  pages,
+  onChange,
+}: {
+  page: number;
+  pages: number;
+  onChange: (page: number) => void;
+}) {
+  return (
+    <nav aria-label="Pagination" className="cs-pagination">
+      <button
+        type="button"
+        aria-label="Previous page"
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+      >
+        <ChevronLeft size={18} aria-hidden />
+      </button>
+      {Array.from({ length: pages }, (_, index) => index + 1).map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-label={`Page ${n}`}
+          aria-current={n === page ? "page" : undefined}
+          onClick={() => onChange(n)}
+        >
+          {n}
+        </button>
+      ))}
+      <button
+        type="button"
+        aria-label="Next page"
+        disabled={page >= pages}
+        onClick={() => onChange(page + 1)}
+      >
+        <ChevronRight size={18} aria-hidden />
+      </button>
+    </nav>
+  );
+}
+
+/** Peer views of one area; arrow keys move between tabs. */
+export function Tabs({
+  label,
+  tabs,
+}: {
+  label: string;
+  tabs: readonly { label: string; content: ReactNode }[];
+}) {
+  const [active, setActive] = useState(0);
+  const baseId = useId();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const select = (index: number) => {
+    setActive(index);
+    tabRefs.current[index]?.focus();
+  };
+  return (
+    <div className="cs-tabs">
+      <div
+        role="tablist"
+        aria-label={label}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") select((active + 1) % tabs.length);
+          if (event.key === "ArrowLeft")
+            select((active - 1 + tabs.length) % tabs.length);
+          if (event.key === "Home") select(0);
+          if (event.key === "End") select(tabs.length - 1);
+        }}
+      >
+        {tabs.map((tab, index) => (
+          <button
+            key={tab.label}
+            ref={(node) => {
+              tabRefs.current[index] = node;
+            }}
+            type="button"
+            role="tab"
+            id={`${baseId}-tab-${index}`}
+            aria-controls={`${baseId}-panel`}
+            aria-selected={index === active}
+            tabIndex={index === active ? 0 : -1}
+            onClick={() => setActive(index)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${baseId}-panel`}
+        aria-labelledby={`${baseId}-tab-${active}`}
+        className="cs-tab-panel"
+      >
+        {tabs[active]?.content}
+      </div>
+    </div>
+  );
+}
+
+/** Back affordance with a label, never icon-only. */
+export function BackButton({
+  label = "Back",
+  onClick,
+}: {
+  label?: string;
+  onClick?: () => void;
+}) {
+  return (
+    <button type="button" className="cs-back" onClick={onClick}>
+      <ArrowLeft size={18} aria-hidden /> {label}
+    </button>
+  );
+}
+
+/** First focusable thing on the page; jumps past navigation. */
+export function SkipLink({ targetId = "main" }: { targetId?: string }) {
+  return (
+    <a className="cs-skip" href={`#${targetId}`}>
+      Skip to content
+    </a>
+  );
+}
