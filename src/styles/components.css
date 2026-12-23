@@ -210,8 +210,9 @@
  * gesture besides tap-away (there is deliberately no close button).
  *
  * Why it looks like this:
- * - The visible pill is 48×6px in muted text colour at 55% strength, so it
- *   reads clearly in both themes. The old border-coloured pill nearly
+ * - The visible pill is 48×6px in muted text colour at 65% strength, so it
+ *   reads clearly in both themes (past 3:1 against the sheet surface).
+ *   The old border-coloured pill nearly
  *   vanished on white and on zinc-900 alike — a handle nobody can see is
  *   a close gesture nobody finds.
  * - The hit area is the full sheet width and 44px tall, not just the pill.
@@ -236,7 +237,7 @@
   height: 6px;
   border-radius: 999px;
   background: var(--cs-muted);
-  opacity: 0.55;
+  opacity: 0.65;
   transition:
     width var(--cs-motion-fast, 180ms) var(--cs-ease-settle, ease),
     opacity var(--cs-motion-fast, 180ms) var(--cs-ease-settle, ease);
