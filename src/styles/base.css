@@ -388,6 +388,11 @@ h3 {
 
 .hero-panel .cs-grid {
   align-content: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hero-panel .cs-stat:last-child {
+  grid-column: 1 / -1;
 }
 
 .hero-panel .cs-stat {
@@ -581,6 +586,10 @@ pre.code {
   .hero-panel .cs-grid {
     grid-template-columns: 1fr;
   }
+
+  .hero-panel .cs-stat:last-child {
+    grid-column: auto;
+  }
 }
 
 @media (min-width: 900px) {
@@ -608,6 +617,15 @@ pre.code {
   }
 
   /*
+   * Align the masthead edges with the index/content grid below it. Without
+   * this, the brand and tools drift inward by one gutter on wide screens.
+   */
+  .chrome-inner {
+    width: min(100%, calc(var(--cs-sidebar-width) + var(--cs-content-max) + 76px));
+    padding-inline: 0;
+  }
+
+  /*
    * The documentation index is sticky and independently scrollable. It
    * lists every page once, grouped by section, instead of hiding the long
    * component list behind a horizontal chip row on a large screen.
@@ -626,6 +644,7 @@ pre.code {
     overscroll-behavior: contain;
     display: grid;
     grid-template-columns: 1fr;
+    align-content: start;
     gap: 2px;
     border: 0;
     border-radius: 0;
@@ -692,11 +711,21 @@ pre.code {
   }
 
   .hero-panel {
+    grid-template-columns: 1fr;
     padding: 44px;
   }
 
+  /*
+   * On desktop the stats become a full-width strip under the hero copy.
+   * Squeezing them into the right rail made every label wrap; the strip
+   * keeps the same three facts readable at a glance.
+   */
   .hero-panel .cs-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hero-panel .cs-stat:last-child {
+    grid-column: auto;
   }
 
   .hero-panel .cs-stat {

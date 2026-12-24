@@ -352,6 +352,7 @@ export function App() {
    */
   const activeTab = isSub(page) ? "components" : isGuide(page) ? "github" : "start";
   const currentPage = pages.find((entry) => entry.id === page);
+  const currentLabel = page === "start" ? "Overview" : (currentPage?.label ?? "Start");
   const sectionLabel =
     activeTab === "components"
       ? "Components"
@@ -493,7 +494,7 @@ export function App() {
       <main className="shell" id="main-content" key={page}>
         <div className="page-context">
           <Breadcrumbs
-            trail={[sectionLabel, currentPage?.label ?? "Start"]}
+            trail={[sectionLabel, currentLabel]}
             onNavigate={(label) => {
               if (label === "Components") go("catalogue");
               else if (label === "GitHub") go("github");
@@ -555,7 +556,7 @@ export function App() {
                   value={String(catalogueCounts.total)}
                   change="honest count"
                 />
-                <Stat label="Screens" value="360 → Mac" change="one responsive shell" />
+                <Stat label="Screens" value="360→Mac" change="one responsive shell" />
               </Grid>
             </section>
             <Banner>
