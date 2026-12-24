@@ -1,10 +1,18 @@
 /**
  * App shell and documentation pages.
  *
- * Owns the four-tab navigation (Start, Components, Forma, GitHub), the short
- * one-topic pages behind chip rows, settings, glossary, catalogue and review
- * checklist. State that should survive a reload goes through local saves;
- * everything else stays in component state so pages remain easy to reason about.
+ * Owns the responsive documentation shell and its short one-topic pages.
+ *
+ * Navigation deliberately changes shape with the available width:
+ * - Phones keep three thumb-reach destinations in a floating tab bar.
+ * - Tablets and desktops use a centred, frosted pill in the masthead,
+ *   modelled on Forma's navigation pattern and rebuilt from Corvi Stack's
+ *   own primitives.
+ * - Wide screens also get a grouped documentation index, so the many
+ *   component and guide pages are visible without stretching phone layout.
+ *
+ * State that should survive a reload goes through local saves; everything
+ * else stays in component state so pages remain easy to reason about.
  */
 import {
   Blocks,
@@ -26,6 +34,8 @@ import {
   Accordion,
   Avatar,
   Badge,
+  Banner,
+  Breadcrumbs,
   Button,
   Card,
   Checkbox,
@@ -35,6 +45,8 @@ import {
   EmptyState,
   ErrorState,
   Field,
+  Footer,
+  Grid,
   LoadingState,
   Progress,
   RadioGroup,
@@ -42,8 +54,10 @@ import {
   Segments,
   SelectField,
   Skeleton,
+  SkipLink,
   Slider,
   Spinner,
+  Stat,
   TextareaField,
   Toast,
   Toggle,
@@ -331,62 +345,142 @@ export function App() {
       `${term} ${group} ${def}`.toLowerCase().includes(glossaryQuery.toLowerCase()),
   );
 
+  /*
+   * Navigation state is derived in one place. The phone tab bar, masthead
+   * pill, documentation index, and breadcrumbs all read these values, so
+   * they cannot disagree about which section owns the current page.
+   */
+  const activeTab = isSub(page) ? "components" : isGuide(page) ? "github" : "start";
+  const currentPage = pages.find((entry) => entry.id === page);
+  const sectionLabel =
+    activeTab === "components"
+      ? "Components"
+      : activeTab === "github"
+        ? "GitHub"
+        : "Start";
+  const goToTab = (id: (typeof tabs)[number]["id"]) =>
+    go(id === "components" ? "catalogue" : id);
+
   return (
-    <>
+    <div className="app-frame">
+      <SkipLink targetId="main-content" />
       <header className="chrome">
         <div className="chrome-inner">
-          <span className="brand">
-            <Feather size={18} aria-hidden /> Corvi Stack
-          </span>
-          <span className="row">
-            <button
-              className="icon-btn"
+          {/*
+           * Brand and tools sit at the edges, as in Forma's masthead. The
+           * primary destinations live in their own centred frosted pill;
+           * on phones that pill is replaced by the bottom tab bar below.
+           */}
+          <button
+            type="button"
+            className="brand"
+            aria-label="Corvi Stack home"
+            onClick={() => go("start")}
+          >
+            <span className="brand-mark" aria-hidden>
+              <Feather size={19} />
+            </span>
+            <span className="brand-copy">
+              <strong>Corvi Stack</strong>
+              <small>{catalogueCounts.live} live components</small>
+            </span>
+          </button>
+
+          <nav className="primary-nav" aria-label="Primary">
+            {tabs.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={activeTab === id ? "page" : undefined}
+                onClick={() => goToTab(id)}
+              >
+                <Icon size={17} aria-hidden />
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          <span className="chrome-tools" role="group" aria-label="Tools">
+            <Button
+              variant="ghost"
+              className="tool-btn search-btn"
               aria-label="Open command palette"
               onClick={() => setPaletteOpen(true)}
             >
               <Search size={19} aria-hidden />
-            </button>
-            <button
-              className="icon-btn gear-btn"
+              <span className="search-label">Search</span>
+              <kbd aria-hidden>⌘K</kbd>
+            </Button>
+            <Button
+              variant="ghost"
+              className="tool-btn gear-btn"
               aria-label="Open settings"
               aria-expanded={settingsOpen}
               onClick={() => setSettingsOpen(true)}
             >
               <Settings size={20} aria-hidden />
-            </button>
+            </Button>
           </span>
         </div>
       </header>
 
       <nav className="page-nav" aria-label="Pages">
-        {tabs.map(({ id, label, icon: Icon }) => {
-          const active =
-            id === "components"
-              ? isSub(page)
-              : id === "github"
-                ? isGuide(page)
-                : page === id;
-          return (
-            <button
-              key={id}
-              aria-current={active ? "page" : undefined}
-              onClick={() => go(id === "components" ? "catalogue" : id)}
-            >
-              <Icon size={20} aria-hidden />
-              {label}
-            </button>
-          );
-        })}
+        {/*
+         * One navigation element, three presentations:
+         * - phone: only the three primary destinations, as a tab bar;
+         * - tablet: hidden, because the masthead pill plus page segments
+         *   carry the same routes without a second competing bar;
+         * - desktop: a grouped documentation index beside the content.
+         */}
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className="primary-tab"
+            aria-current={activeTab === id ? "page" : undefined}
+            onClick={() => goToTab(id)}
+          >
+            <Icon size={20} aria-hidden />
+            {label}
+          </button>
+        ))}
+
+        <span className="nav-section">Start</span>
         <button
+          type="button"
+          className="sub-nav"
+          aria-current={page === "start" ? "page" : undefined}
+          onClick={() => go("start")}
+        >
+          Overview
+        </button>
+        <button
+          type="button"
           className="sub-nav"
           aria-current={page === "glossary" ? "page" : undefined}
           onClick={() => go("glossary")}
         >
           Glossary
         </button>
-        {[...subPages, ...guidePages.slice(1)].map(({ id, label }) => (
+
+        <span className="nav-section">Components</span>
+        {subPages.map(({ id, label }) => (
           <button
             key={id}
+            type="button"
+            className="sub-nav"
+            aria-current={page === id ? "page" : undefined}
+            onClick={() => go(id)}
+          >
+            {label}
+          </button>
+        ))}
+
+        <span className="nav-section">GitHub guides</span>
+        {guidePages.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
             className="sub-nav"
             aria-current={page === id ? "page" : undefined}
             onClick={() => go(id)}
@@ -396,7 +490,18 @@ export function App() {
         ))}
       </nav>
 
-      <main className="shell" key={page}>
+      <main className="shell" id="main-content" key={page}>
+        <div className="page-context">
+          <Breadcrumbs
+            trail={[sectionLabel, currentPage?.label ?? "Start"]}
+            onNavigate={(label) => {
+              if (label === "Components") go("catalogue");
+              else if (label === "GitHub") go("github");
+              else go("start");
+            }}
+          />
+          <Badge>{catalogueCounts.live} live</Badge>
+        </div>
         {isSub(page) ? (
           <div className="sub-row">
             <Segments<SubId>
@@ -420,15 +525,43 @@ export function App() {
 
         {page === "start" ? (
           <>
-            <Badge>Starter template</Badge>
-            <h1>{demo.title}</h1>
-            <p className="lede">{demo.tagline}</p>
-            <div className="row" style={{ marginTop: 16 }}>
-              <Badge>{catalogueCounts.live} live catalogue entries</Badge>
-              <Badge>{catalogueCounts.total} mapped toward 100+</Badge>
-              <Badge>Saved on this device</Badge>
-            </div>
-            <div className="stack stagger">
+            {/*
+             * The opening panel dogfoods the stack it documents: Badge,
+             * Button, Stat, Grid, Banner, Card, and Progress all appear in
+             * the chrome or first screen rather than only in examples.
+             */}
+            <section className="hero-panel">
+              <div className="hero-copy">
+                <Badge>Starter template</Badge>
+                <h1>{demo.title}</h1>
+                <p className="lede">{demo.tagline}</p>
+                <div className="row">
+                  <Button variant="accent" onClick={() => go("catalogue")}>
+                    Browse components
+                  </Button>
+                  <Button variant="ghost" onClick={() => setPaletteOpen(true)}>
+                    Search the stack
+                  </Button>
+                </div>
+              </div>
+              <Grid>
+                <Stat
+                  label="Live catalogue"
+                  value={String(catalogueCounts.live)}
+                  change="components and patterns"
+                />
+                <Stat
+                  label="Mapped"
+                  value={String(catalogueCounts.total)}
+                  change="honest count"
+                />
+                <Stat label="Screens" value="360 → Mac" change="one responsive shell" />
+              </Grid>
+            </section>
+            <Banner>
+              Built with its own components, from the masthead pill to the cards below.
+            </Banner>
+            <div className="stack stack--wide stagger">
               <Card>
                 <h2>
                   <Sparkles size={18} aria-hidden /> Start anywhere
@@ -471,8 +604,8 @@ export function App() {
                 <h2>Quick start</h2>
                 <CodeBlock code={`npm install\nnpm run dev\nnpm run build`} />
                 <p className="muted">
-                  Three tabs on phones (Start, Components, GitHub); every page in the
-                  sidebar on wider screens. Appearance lives in the settings popup.
+                  Three tabs on phones, a centred pill on tablets, and a grouped
+                  documentation index on Mac/desktop. Appearance lives in settings.
                 </p>
               </Card>
             </div>
@@ -498,7 +631,7 @@ export function App() {
                 placeholder="Search terms"
               />
             </div>
-            <div className="stack stagger">
+            <div className="stack stack--wide stagger">
               {visibleGlossary.map(([term, group, def]) => (
                 <Card key={term}>
                   <div className="row" style={{ justifyContent: "space-between" }}>
@@ -575,7 +708,7 @@ export function App() {
             <p className="muted">
               {visibleCatalogue.length} shown. Star favourites; they save on-device.
             </p>
-            <div className="stack stagger">
+            <div className="stack stack--wide stagger">
               {visibleCatalogue.map((entry) => (
                 <Card key={`${entry.category}-${entry.name}`}>
                   <div className="row" style={{ justifyContent: "space-between" }}>
@@ -618,7 +751,7 @@ export function App() {
               Calm zinc, black/white text, one saffron amber accent. Tap a swatch to
               copy its variable.
             </p>
-            <div className="stack stagger">
+            <div className="stack stack--wide stagger">
               {[
                 "--cs-bg",
                 "--cs-surface",
@@ -1157,6 +1290,21 @@ export function App() {
             </Button>
           ) : null}
         </nav>
+
+        <Footer>
+          <span className="footer-brand">
+            <Avatar name="Corvi Stack" /> Corvi Stack
+          </span>
+          <span>
+            Phone-first, tablet-aware, and wide-screen ready. Local saves stay on this
+            device.
+          </span>
+          <span className="row">
+            <Badge>Instrument Sans</Badge>
+            <Badge>Bricolage Grotesque</Badge>
+            <Badge>MIT</Badge>
+          </span>
+        </Footer>
       </main>
 
       {paletteOpen ? (
@@ -1296,6 +1444,6 @@ export function App() {
           Escape closes it.
         </Dialog>
       ) : null}
-    </>
+    </div>
   );
 }

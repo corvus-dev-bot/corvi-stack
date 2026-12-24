@@ -1,8 +1,11 @@
 # Corvi Stack
 
-A public-safe, phone-first starter for small React sites: Vite + React +
-TypeScript, a calm zinc design language written from scratch, light/dark/system
-themes, and guardrails (typecheck, lint, tests, bundle budget, privacy sweep).
+A public-safe starter for small React sites: Vite + React + TypeScript, a
+calm zinc design language written from scratch, light/dark/system themes,
+and guardrails (typecheck, lint, tests, bundle budget, privacy sweep). The
+shell is phone-first without being phone-only: a floating tab bar on phones,
+a centred masthead pill on tablets, and a grouped documentation index with a
+wide content column on Mac/desktop.
 
 The demo proves the live catalogue: buttons, forms, controls, feedback,
 motion, states, command palette, glossary, and guide pages. The catalogue
@@ -36,12 +39,15 @@ plus `budget` and `sweep`.
 7. Turn on Dependabot alerts and secret scanning where available.
 8. Run `npm run sweep` before the first push; keep any private-terms
    denylist outside the repository.
-9. Verify the live page on a real phone at 360px, light and dark.
+9. Verify the live page at 360px, a tablet width, and a wide Mac/desktop
+   width, in light and dark. A stretched phone column is not a desktop design.
 
 ## Notes
 
-- Fonts and icons come from upstream packages (Fontsource Inter,
-  lucide-react); keep their license notices with the dependencies.
+- Typography uses Forma's default pairing from upstream Fontsource packages:
+  Instrument Sans Variable for body text and Bricolage Grotesque Variable for
+  headings. Icons use lucide-react. See
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - `VITE_`-prefixed environment variables are public in the browser.
   Never put a secret in one. See `.env.example` for placeholder names.
 - License: MIT — see [LICENSE](LICENSE).

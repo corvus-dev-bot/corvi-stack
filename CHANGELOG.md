@@ -5,6 +5,14 @@ Format follows Keep a Changelog; versions follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Responsive shell redesign: floating phone tab bar, centred Forma-like
+  masthead pill on tablet/desktop, grouped documentation index and wider
+  multi-column content on Mac/desktop, and the site chrome dogfoods Corvi
+  Stack components. Typography now uses Forma's default Instrument Sans /
+  Bricolage Grotesque pairing from upstream Fontsource packages.
+
 ### Added
 
 - Wave 2: planned 60 built live (105/105 catalogue), grouped demo

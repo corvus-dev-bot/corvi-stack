@@ -1,137 +1,413 @@
+/*
+ * Responsive application shell.
+ *
+ * Why this file is organised by width:
+ * - 360px phones need one calm column and thumb-reach navigation.
+ * - Tablets have enough room for two card columns and a centred masthead
+ *   pill, but not enough for a permanent documentation index.
+ * - Mac/desktop screens need a real documentation layout: grouped index,
+ *   a wider content column, and multi-column card grids. Simply centring
+ *   the phone column with empty space around it is not a desktop design.
+ *
+ * The masthead pill and grouped index follow the shape of Forma's docs
+ * navigation, recreated with Corvi Stack tokens and components. No Forma
+ * source or CSS is copied into this public template.
+ */
 @import "./tokens.css";
 @import "./components.css";
 @import "./wave2.css";
 
-/* Base layout: 360px first, never horizontal scroll. */
+/* ------------------------------------------------------------------ */
+/* Foundations                                                         */
+/* ------------------------------------------------------------------ */
+
 * {
   box-sizing: border-box;
 }
+
 html,
 body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
 }
+
 body {
-  background: var(--cs-bg);
+  background:
+    radial-gradient(
+      720px 420px at 12% -8%,
+      color-mix(in srgb, var(--cs-accent) 13%, transparent),
+      transparent 68%
+    ),
+    var(--cs-bg);
   color: var(--cs-text);
-  font-family: "Inter Variable", system-ui, sans-serif;
+  font-family: var(--cs-font-body);
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
-:focus-visible {
-  outline: 3px solid var(--cs-accent);
-  outline-offset: 2px;
+
+h1,
+h2,
+h3,
+.brand,
+.primary-nav button,
+.page-nav button {
+  font-family: var(--cs-font-heading);
 }
-.shell {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 76px 16px 96px;
-}
-.chrome {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 10;
-  backdrop-filter: blur(14px);
-  background: var(--cs-chrome);
-  border-bottom: 1px solid var(--cs-border);
-}
-.chrome-inner {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.brand {
-  font-weight: 750;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  flex: none;
-}
+
 h1 {
-  font-size: 2rem;
-  letter-spacing: -0.04em;
-  margin: 8px 0;
+  max-width: 12ch;
+  margin: 10px 0 12px;
+  font-size: clamp(2.35rem, 8vw, 4.6rem);
+  font-weight: 760;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
 }
+
 h2 {
-  font-size: 1.05rem;
-  margin: 0 0 4px;
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  font-weight: 720;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
 }
-.lede,
+
+h3 {
+  letter-spacing: -0.015em;
+}
+
+.lede {
+  max-width: 68ch;
+  color: var(--cs-muted);
+  font-size: clamp(1.02rem, 2vw, 1.18rem);
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+
 .muted {
   color: var(--cs-muted);
-  line-height: 1.55;
+  line-height: 1.58;
 }
+
+:focus-visible {
+  outline: 3px solid var(--cs-accent);
+  outline-offset: 3px;
+}
+
+/*
+ * The frame is a plain block on phone/tablet. At desktop width it becomes
+ * the documentation grid: masthead across the top, index on the left, and
+ * content on the right. Dialogs are fixed-position, so becoming grid items
+ * in the DOM does not pull them into the page layout.
+ */
+.app-frame {
+  min-height: 100dvh;
+}
+
+/* ------------------------------------------------------------------ */
+/* Masthead: brand, centred pill, tools                                */
+/* ------------------------------------------------------------------ */
+
+.chrome {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid color-mix(in srgb, var(--cs-border) 72%, transparent);
+  background: color-mix(in srgb, var(--cs-bg) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(145%);
+}
+
+.chrome-inner {
+  width: min(100%, var(--cs-page-max));
+  min-height: 68px;
+  margin: 0 auto;
+  padding: 10px var(--cs-gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand {
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 6px 4px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cs-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  cursor: pointer;
+  text-align: left;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--cs-accent);
+  color: var(--cs-on-accent);
+  box-shadow: var(--cs-shadow);
+}
+
+.brand-copy {
+  display: grid;
+  line-height: 1.05;
+}
+
+.brand-copy strong {
+  font-size: 1.08rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.brand-copy small {
+  display: none;
+  color: var(--cs-muted);
+  font-family: var(--cs-font-body);
+  font-size: 0.76rem;
+  font-weight: 620;
+}
+
+/*
+ * Forma-like primary navigation: one frosted pill, centred in the masthead,
+ * with the active destination filled. It appears once there is room for
+ * labels; phones use the floating tab bar instead.
+ */
+.primary-nav {
+  display: none;
+}
+
+.chrome-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--cs-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cs-surface) 86%, transparent);
+  box-shadow: var(--cs-shadow);
+}
+
+.chrome-tools .tool-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.chrome-tools .tool-btn:hover {
+  background: var(--cs-surface-2);
+  opacity: 1;
+}
+
+.search-label,
+.search-btn kbd {
+  display: none;
+}
+
+.search-btn kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  background: var(--cs-surface-2);
+  color: var(--cs-muted);
+  font-family: var(--cs-font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* Settings gear: springy turn on hover/press/open, stilled by settings. */
+.gear-btn svg {
+  transition: transform 300ms cubic-bezier(0.18, 0.84, 0.24, 1);
+}
+
+.gear-btn:hover svg,
+.gear-btn:focus-visible svg {
+  transform: rotate(45deg);
+}
+
+.gear-btn:active svg,
+.gear-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Page navigation: phone tab bar -> desktop documentation index       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Phone presentation: a floating frosted pill, inset from the edges so it
+ * feels like chrome above the page rather than a browser footer. Three
+ * destinations keep every label readable at 360px.
+ */
+.page-nav {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--cs-border) 78%, transparent);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--cs-surface) 84%, transparent);
+  box-shadow: var(--cs-shadow-lift);
+  backdrop-filter: blur(22px) saturate(150%);
+}
+
+.page-nav button {
+  min-width: 0;
+  min-height: 56px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--cs-muted);
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  font-size: 0.76rem;
+  font-weight: 720;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 260ms cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+
+.page-nav button:hover {
+  color: var(--cs-text);
+}
+
+.page-nav button:active {
+  transform: scale(0.96);
+}
+
+.page-nav button[aria-current="page"] {
+  background: var(--cs-text);
+  color: var(--cs-bg);
+  box-shadow: var(--cs-shadow);
+}
+
+/* Group labels and long page lists belong to the desktop index only. */
+.page-nav .nav-section,
+.page-nav .sub-nav {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Content column and reusable page rhythm                             */
+/* ------------------------------------------------------------------ */
+
+.shell {
+  width: min(100%, var(--cs-reading-max));
+  margin: 0 auto;
+  padding: 28px var(--cs-gutter) 112px;
+}
+
+.page-context {
+  display: none;
+}
+
+.sub-row {
+  margin: 0 calc(var(--cs-gutter) * -1) 22px;
+  padding: 2px var(--cs-gutter) 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sub-row::-webkit-scrollbar {
+  display: none;
+}
+
 .stack {
   display: grid;
   gap: 16px;
   margin-top: 20px;
 }
+
+.stack > *,
+.cs-card {
+  min-width: 0;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
+
+.hero-panel {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 18px;
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid var(--cs-border);
+  border-radius: clamp(24px, 5vw, 36px);
+  background:
+    radial-gradient(
+      520px 300px at 92% 0%,
+      color-mix(in srgb, var(--cs-accent) 24%, transparent),
+      transparent 70%
+    ),
+    var(--cs-surface);
+  box-shadow: var(--cs-shadow);
+  overflow: hidden;
 }
 
-/* Page navigation: fixed bottom bar on phones (thumb reach, 56px targets),
-   sidebar on wider screens. One page shows at a time, no long scroll. */
-.page-nav {
-  position: fixed;
-  inset: auto 0 0 0;
-  z-index: 10;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  backdrop-filter: blur(14px);
-  background: var(--cs-chrome);
-  border-top: 1px solid var(--cs-border);
-  padding-bottom: env(safe-area-inset-bottom);
+.hero-copy {
+  min-width: 0;
 }
-.page-nav button {
-  min-height: 56px;
-  border: 0;
-  background: none;
-  color: var(--cs-muted);
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  font-size: 0.72rem;
-  font-weight: 650;
-  cursor: pointer;
-  padding: 8px 2px;
+
+.hero-panel .lede {
+  margin: 0 0 22px;
 }
-.page-nav button[aria-current="page"] {
-  color: var(--cs-accent);
+
+.hero-panel .cs-grid {
+  align-content: stretch;
 }
-.icon-btn {
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 999px;
-  cursor: pointer;
-  border: 1px solid var(--cs-border);
-  background: var(--cs-surface);
-  color: var(--cs-text);
-  display: grid;
-  place-items: center;
+
+.hero-panel .cs-stat {
+  height: 100%;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--cs-surface) 82%, transparent);
+  backdrop-filter: blur(12px);
 }
+
+.hero-panel .cs-stat strong {
+  font-family: var(--cs-font-heading);
+  letter-spacing: -0.035em;
+}
+
 .swatch-row {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
 }
+
 .swatch {
   min-height: 44px;
   padding: 8px 14px;
@@ -145,15 +421,18 @@ h2 {
   gap: 8px;
   font-weight: 650;
 }
+
 .swatch[aria-pressed="true"] {
   border-color: var(--cs-accent);
 }
+
 .swatch i {
   width: 18px;
   height: 18px;
   border-radius: 999px;
   display: inline-block;
 }
+
 pre.code {
   overflow-x: auto;
   background: var(--cs-surface-2);
@@ -163,76 +442,288 @@ pre.code {
   font-size: 0.8rem;
   line-height: 1.5;
 }
-@media (min-width: 860px) {
-  .shell {
-    padding-bottom: 48px;
-    margin-left: 220px;
-  }
-  .page-nav {
-    inset: 64px auto 0 0;
-    width: 204px;
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
-    align-content: start;
-    border-top: 0;
-    border-right: 1px solid var(--cs-border);
-    padding: 16px 12px;
-  }
-  .page-nav button {
-    display: flex;
-    justify-content: flex-start;
-    gap: 10px;
-    font-size: 0.9rem;
-    padding: 10px 12px;
-    border-radius: 12px;
-    min-height: 48px;
-  }
-  .page-nav button[aria-current="page"] {
-    background: var(--cs-accent-soft);
-  }
-}
 
-/* Tab bar grouping: sub-pages live in a segmented row on phones,
-   and as indented sidebar entries on wider screens. */
-.page-nav .sub-nav {
-  display: none;
-}
-.sub-row {
-  margin-bottom: 20px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.sub-row::-webkit-scrollbar {
-  display: none;
-}
 .pager {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 32px;
+  margin-top: 36px;
 }
-@media (min-width: 860px) {
-  .page-nav .sub-nav {
-    display: flex;
-    margin-left: 18px;
-    font-size: 0.85rem;
-    min-height: 44px;
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cs-text);
+  font-family: var(--cs-font-heading);
+  font-weight: 760;
+}
+
+.footer-brand .cs-avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 0.78rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tablet: centred pill, wider reading column, two card columns        */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 700px) {
+  .chrome-inner {
+    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+    min-height: 76px;
   }
-  .sub-row {
+
+  .brand-copy small {
+    display: block;
+  }
+
+  .primary-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid color-mix(in srgb, var(--cs-border) 78%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cs-surface) 84%, transparent);
+    box-shadow: var(--cs-shadow);
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+
+  .primary-nav button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cs-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.92rem;
+    font-weight: 740;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      transform 260ms cubic-bezier(0.22, 1.36, 0.36, 1);
+  }
+
+  .primary-nav button:hover {
+    color: var(--cs-text);
+  }
+
+  .primary-nav button:active {
+    transform: scale(0.97);
+  }
+
+  .primary-nav button[aria-current="page"] {
+    background: var(--cs-text);
+    color: var(--cs-bg);
+    box-shadow: var(--cs-shadow);
+  }
+
+  .chrome-tools {
+    justify-self: end;
+  }
+
+  .search-label {
+    display: inline;
+  }
+
+  /*
+   * The bottom bar retires here. Keeping both it and the masthead pill
+   * would duplicate the same three destinations and waste vertical space.
+   */
+  .page-nav {
     display: none;
+  }
+
+  .shell {
+    width: min(100%, 920px);
+    padding-top: 38px;
+    padding-bottom: 64px;
+  }
+
+  .page-context {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .sub-row {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  /*
+   * Cards earn a second column on tablet. Dialog stacks are excluded:
+   * their sheet stays narrow even when the viewport behind it is wide.
+   */
+  .shell .stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .shell .stack > .cs-card {
+    height: 100%;
+  }
+
+  .hero-panel {
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+    align-items: center;
+  }
+
+  .hero-panel .cs-grid {
+    grid-template-columns: 1fr;
   }
 }
 
-/* Settings gear: springy quarter-turn on hover/press/open.
-   Feel recreated from scratch; reduce-motion rules above still it. */
-.gear-btn svg {
-  transition: transform 300ms cubic-bezier(0.18, 0.84, 0.24, 1);
+@media (min-width: 900px) {
+  .search-btn kbd {
+    display: inline-block;
+  }
 }
-.gear-btn:hover svg,
-.gear-btn:focus-visible svg {
-  transform: rotate(45deg);
+
+/* ------------------------------------------------------------------ */
+/* Mac/desktop: grouped index + wide content, like a docs product      */
+/* ------------------------------------------------------------------ */
+
+@media (min-width: 1024px) {
+  .app-frame {
+    display: grid;
+    grid-template-columns: var(--cs-sidebar-width) minmax(0, var(--cs-content-max));
+    justify-content: center;
+    column-gap: clamp(36px, 5vw, 76px);
+    padding-inline: var(--cs-gutter);
+  }
+
+  .chrome {
+    grid-column: 1 / -1;
+    margin-inline: calc(var(--cs-gutter) * -1);
+  }
+
+  /*
+   * The documentation index is sticky and independently scrollable. It
+   * lists every page once, grouped by section, instead of hiding the long
+   * component list behind a horizontal chip row on a large screen.
+   */
+  .page-nav {
+    position: sticky;
+    top: 100px;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    align-self: start;
+    max-height: calc(100dvh - 124px);
+    margin: 38px 0 64px;
+    padding: 8px 8px 24px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    scrollbar-width: thin;
+  }
+
+  .page-nav .primary-tab {
+    display: none;
+  }
+
+  .page-nav .nav-section {
+    display: block;
+    margin: 22px 0 6px;
+    padding: 0 12px;
+    color: var(--cs-muted);
+    font-size: 0.74rem;
+    font-weight: 780;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .page-nav .nav-section:first-of-type {
+    margin-top: 0;
+  }
+
+  .page-nav .sub-nav {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    font-family: var(--cs-font-body);
+    font-size: 0.94rem;
+    font-weight: 620;
+    text-align: left;
+  }
+
+  .page-nav .sub-nav:hover {
+    background: var(--cs-surface-2);
+  }
+
+  .page-nav .sub-nav[aria-current="page"] {
+    background: var(--cs-accent-soft);
+    color: var(--cs-text);
+    box-shadow: none;
+  }
+
+  .shell {
+    width: 100%;
+    max-width: var(--cs-content-max);
+    margin: 0;
+    padding: 38px 0 72px;
+  }
+
+  /* The index replaces the phone/tablet segmented page row. */
+  .sub-row {
+    display: none;
+  }
+
+  .hero-panel {
+    padding: 44px;
+  }
+
+  .hero-panel .cs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hero-panel .cs-stat {
+    padding: 18px;
+  }
 }
-.gear-btn:active svg,
-.gear-btn[aria-expanded="true"] svg {
-  transform: rotate(180deg);
+
+@media (min-width: 1280px) {
+  /*
+   * Catalogue-style collections can use three columns on a Mac. Ordinary
+   * page stacks stay at two so prose cards do not become narrow ribbons.
+   */
+  .shell .stack--wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion preferences                                                  */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

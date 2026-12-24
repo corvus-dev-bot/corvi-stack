@@ -1,4 +1,10 @@
-/* Wave 2 primitives: spring/settle motion, 44px targets, 360px first. */
+/*
+ * Wave 2 primitives and patterns.
+ *
+ * Spring/settle motion and 44px targets throughout. Layout primitives are
+ * responsive by construction: grids and galleries gain columns as width
+ * allows instead of stretching one phone column across a Mac screen.
+ */
 .cs-button--danger {
   background: var(--cs-danger);
   color: #fff;
@@ -418,7 +424,9 @@ button.cs-list-row:active {
   color: var(--cs-muted);
 }
 .cs-stat strong {
-  font-size: 1.8rem;
+  font-family: var(--cs-font-heading);
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  line-height: 1;
 }
 .cs-timeline {
   list-style: none;
@@ -628,11 +636,11 @@ button.cs-list-row:active {
 }
 .cs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 12px;
 }
 .cs-container {
-  max-width: 640px;
+  max-width: var(--cs-reading-max);
   margin: 0 auto;
   padding: 0 4px;
 }
@@ -649,7 +657,8 @@ button.cs-list-row:active {
   background: var(--cs-accent-soft);
 }
 .cs-hero h3 {
-  font-size: 1.6rem;
+  font-family: var(--cs-font-heading);
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
   margin: 0;
 }
 .cs-hero p {
@@ -692,6 +701,7 @@ button.cs-list-row:active {
 }
 .cs-gallery {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 12px;
 }
 .cs-gallery .cs-cluster button {
@@ -832,4 +842,37 @@ button.cs-list-row:active {
 }
 .cs-segments button {
   flex: none;
+}
+
+/*
+ * Wide-screen pattern refinements.
+ *
+ * These rules only add columns or breathing room when the viewport can
+ * support them. They do not change component APIs, keyboard models, or the
+ * phone layout, which keeps the catalogue honest across screen sizes.
+ */
+@media (min-width: 700px) {
+  .cs-recipe,
+  .cs-carousel {
+    padding: 24px;
+  }
+
+  .cs-key-value div {
+    padding-block: 12px;
+  }
+
+  .cs-table th,
+  .cs-table td {
+    padding: 12px 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cs-grid {
+    gap: 16px;
+  }
+
+  .cs-hero {
+    padding: 40px;
+  }
 }
