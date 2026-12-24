@@ -1,5 +1,5 @@
 /*
- * Wave 2 primitives and patterns.
+ * Grouped primitives and patterns.
  *
  * Spring/settle motion and 44px targets throughout. Layout primitives are
  * responsive by construction: grids and galleries gain columns as width
@@ -45,9 +45,9 @@
   min-height: 52px;
   padding: 0 20px;
   border: 0;
-  border-radius: 999px;
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
+  border-radius: var(--cs-radius);
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
   font-weight: 750;
   display: inline-flex;
   align-items: center;
@@ -72,13 +72,17 @@
   left: 0;
   min-width: 200px;
   max-width: min(86vw, 320px);
+  /* Long menus scroll inside themselves instead of running off screen. */
+  max-height: min(60dvh, 420px);
+  overflow-y: auto;
   display: grid;
   gap: 2px;
   padding: 8px;
   background: var(--cs-surface);
   border: 1px solid var(--cs-border);
-  border-radius: var(--cs-radius-sm);
-  box-shadow: var(--cs-shadow);
+  border-radius: var(--cs-radius-control);
+  /* Floating layer: shadow stays. */
+  box-shadow: var(--cs-shadow-lift);
   animation: cs-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cs-menu-list button {
@@ -223,14 +227,20 @@
   padding: 0 4px;
 }
 .cs-pagination {
+  /* One row at every width: page numbers collapse with ellipses in the
+     component, and buttons share the row instead of wrapping page 5
+     and the next arrow onto a second line on phones. */
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  max-width: 100%;
 }
 .cs-pagination button {
-  min-width: 44px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 52px;
   height: 44px;
-  border-radius: 999px;
+  border-radius: var(--cs-radius-control);
   border: 1px solid var(--cs-border);
   background: var(--cs-surface);
   color: var(--cs-text);
@@ -239,9 +249,15 @@
   cursor: pointer;
   font-weight: 650;
 }
+.cs-pagination .cs-pagination-gap {
+  flex: 0 0 20px;
+  display: grid;
+  place-items: center;
+  color: var(--cs-muted);
+}
 .cs-pagination button[aria-current="page"] {
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
   border-color: transparent;
 }
 .cs-pagination button:disabled {
@@ -308,7 +324,7 @@
   gap: 10px;
   align-items: center;
   padding: 14px 16px;
-  border-radius: var(--cs-radius-sm);
+  border-radius: var(--cs-radius-control);
   border: 1px solid var(--cs-border);
   background: var(--cs-accent-soft);
   animation: cs-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -538,8 +554,8 @@ button.cs-list-row:active {
   transform: scale(0.94);
 }
 .cs-calendar button[aria-pressed="true"] {
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
   border-color: transparent;
 }
 .cs-calendar small {
@@ -715,8 +731,8 @@ button.cs-list-row:active {
   font-weight: 700;
 }
 .cs-gallery .cs-cluster button[aria-pressed="true"] {
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
 }
 .cs-map {
   position: relative;
@@ -773,31 +789,112 @@ button.cs-list-row:active {
   gap: 12px;
   align-items: center;
 }
+/*
+ * Project tree rows.
+ *
+ * Fixed disclosure + icon columns (leaves keep an empty disclosure slot)
+ * so same-depth labels share an x coordinate before and after expanding.
+ * The name track is minmax(0, 1fr): a long unbroken filename wraps
+ * inside its row instead of pushing the badge/action off a 320px screen.
+ * Hover, focus and selection look different: quiet fill, outline, and a
+ * persistent accent bar + soft fill that survives grayscale.
+ */
 .cs-tree {
   display: grid;
-  gap: 2px;
-  font-family: ui-monospace, monospace;
+  gap: 1px;
   font-size: 0.9rem;
 }
-.cs-tree button {
-  min-height: 44px;
-  text-align: left;
-  border: 0;
-  background: none;
-  color: var(--cs-text);
-  cursor: pointer;
-  padding: 6px 8px;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
+
+.cs-tree-children {
+  margin-left: 22px;
+  padding-left: 10px;
+  border-left: 1px solid var(--cs-border);
+  display: grid;
+  gap: 1px;
 }
-.cs-tree button:hover {
+
+@media (max-width: 480px) {
+  /* Narrow screens trade indent for label room. */
+  .cs-tree-children {
+    margin-left: 12px;
+    padding-left: 6px;
+  }
+}
+
+.cs-tree-row {
+  display: grid;
+  grid-template-columns: 28px 22px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 6px;
+  min-height: 44px;
+  padding: 4px 8px 4px 2px;
+  border-radius: var(--cs-radius-field);
+  box-shadow: inset 3px 0 0 transparent;
+}
+
+.cs-tree-row:hover {
   background: var(--cs-surface-2);
 }
-.cs-tree .cs-tree-note {
-  font-family: inherit;
-  color: var(--cs-muted);
-  padding: 4px 8px 10px;
+
+.cs-tree-row[data-selected="true"] {
+  background: var(--cs-accent-soft);
+  box-shadow: inset 3px 0 0 var(--cs-accent-fill);
 }
+
+.cs-tree-disclosure {
+  width: 28px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--cs-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: var(--cs-radius-field);
+}
+
+.cs-tree-icon {
+  color: var(--cs-muted);
+  display: grid;
+  place-items: center;
+}
+
+.cs-tree-name {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cs-text);
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: left;
+  padding: 8px 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.cs-tree-badge {
+  flex: none;
+}
+
+/* The note is prose, not code: body font, no default <p> margins, and
+   aligned under the name column. On wide screens it shares the row. */
+.cs-tree .cs-tree-note {
+  margin: 0;
+  padding: 0 8px 8px 64px;
+  font-family: var(--cs-font-body);
+  color: var(--cs-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .cs-tree .cs-tree-note {
+    padding-left: 64px;
+    max-width: 72ch;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cs-menu-list,
   .cs-popover-panel,
@@ -831,10 +928,6 @@ button.cs-list-row:active {
   color: var(--cs-muted);
   font-size: 0.75rem;
   font-weight: 700;
-}
-.cs-tree-leaf {
-  display: block;
-  padding: 10px 8px;
 }
 .cs-segments {
   overflow-x: auto;

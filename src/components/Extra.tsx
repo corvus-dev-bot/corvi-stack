@@ -253,13 +253,25 @@ export function Chip({
   children,
   pressed,
   onClick,
+  ariaLabel,
+  title,
 }: {
   children: ReactNode;
   pressed?: boolean;
   onClick?: () => void;
+  /** Required when the chip is icon-only, so its job is still announced. */
+  ariaLabel?: string;
+  title?: string;
 }) {
   return (
-    <button type="button" className="cs-chip" aria-pressed={pressed} onClick={onClick}>
+    <button
+      type="button"
+      className="cs-chip"
+      aria-pressed={pressed}
+      aria-label={ariaLabel}
+      title={title}
+      onClick={onClick}
+    >
       {children}
     </button>
   );

@@ -29,7 +29,16 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* No overflow-x: hidden here: it hides layout bugs (clipped header
+     buttons) instead of exposing them. Grids use minmax(0, 1fr) tracks
+     so nothing needs masking; tests/visual.mjs fails on sideways scroll. */
+}
+
+html {
+  /* Keyboard focus and anchor jumps must clear the sticky masthead at
+     the top and the floating phone tab bar at the bottom. */
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: 104px;
 }
 
 body {
@@ -64,19 +73,31 @@ h3,
   font-family: var(--cs-font-heading);
 }
 
+/* Type scale: 13 / 14 / 16 / 20 / 36-44. Page titles stay near 36px so
+   they do not wrap with most of the row empty; only the Start hero
+   keeps the large display size (see .hero-panel h1). */
 h1 {
-  max-width: 12ch;
+  max-width: 22ch;
   margin: 10px 0 12px;
-  font-size: clamp(2.35rem, 8vw, 4.6rem);
+  font-size: clamp(2rem, 4vw, 2.75rem);
   font-weight: 760;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.hero-panel h1 {
+  max-width: 14ch;
+  font-size: clamp(2.35rem, 8vw, 4.6rem);
   line-height: 0.98;
   letter-spacing: -0.045em;
-  text-wrap: balance;
 }
 
 h2 {
   margin: 0 0 6px;
-  font-size: 1.08rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
   font-weight: 720;
   line-height: 1.25;
   letter-spacing: -0.018em;
@@ -89,7 +110,7 @@ h3 {
 .lede {
   max-width: 68ch;
   color: var(--cs-muted);
-  font-size: clamp(1.02rem, 2vw, 1.18rem);
+  font-size: 1.0625rem;
   line-height: 1.62;
   text-wrap: pretty;
 }
@@ -158,12 +179,11 @@ h3 {
   width: 40px;
   height: 40px;
   flex: none;
-  border-radius: 14px;
+  border-radius: var(--cs-radius-control);
   display: grid;
   place-items: center;
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
-  box-shadow: var(--cs-shadow);
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
 }
 
 .brand-copy {
@@ -313,7 +333,8 @@ h3 {
 
 /* Group labels and long page lists belong to the desktop index only. */
 .page-nav .nav-section,
-.page-nav .sub-nav {
+.page-nav .sub-nav,
+.page-nav .sidebar-search {
   display: none;
 }
 
@@ -331,11 +352,71 @@ h3 {
   display: none;
 }
 
+/*
+ * Phone page switching is a Browse button opening a sheet (below), not a
+ * sideways chip row whose selected item can sit off screen. The segment
+ * row returns on tablets, where it fits and stays visible.
+ */
 .sub-row {
+  display: none;
   margin: 0 calc(var(--cs-gutter) * -1) 22px;
   padding: 2px var(--cs-gutter) 8px;
   overflow-x: auto;
   scrollbar-width: none;
+  /* Fade the clipped edge so the row reads as scrollable. */
+  mask-image: linear-gradient(to right, black calc(100% - 36px), transparent);
+}
+
+.browse-row {
+  margin: 0 0 20px;
+}
+
+.browse-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Grouped page list inside the phone Browse sheet. */
+.browse-list {
+  display: grid;
+  gap: 2px;
+}
+
+.browse-list h3 {
+  margin: 16px 0 6px;
+  color: var(--cs-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.browse-list h3:first-child {
+  margin-top: 0;
+}
+
+.browse-list button {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--cs-radius-control);
+  background: transparent;
+  color: var(--cs-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 620;
+  text-align: left;
+  cursor: pointer;
+}
+
+.browse-list button:hover {
+  background: var(--cs-surface-2);
+}
+
+.browse-list button[aria-current="page"] {
+  background: var(--cs-accent-soft);
+  box-shadow: inset 3px 0 0 var(--cs-accent-fill);
 }
 
 .sub-row::-webkit-scrollbar {
@@ -346,6 +427,69 @@ h3 {
   display: grid;
   gap: 16px;
   margin-top: 20px;
+  /* Cards size to their content. Stretching every card to its row's
+     tallest neighbour produced tall empty boxes (notices, short cards). */
+  align-items: start;
+}
+
+.stack > .cs-card {
+  height: auto;
+}
+
+/* A lone card spans the row instead of sitting beside an empty column. */
+.shell .stack > .cs-card:only-child,
+.shell .stack > .layout-demo:only-child {
+  grid-column: 1 / -1;
+}
+
+/* Notices never stretch to match a taller neighbour card. */
+.shell .stack > :is(.cs-toast, .cs-banner) {
+  align-self: start;
+}
+
+/*
+ * Cards that carry actions pin them to the bottom edge, so buttons line
+ * up across a row however long the text above them is.
+ */
+.cs-card--actions {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.card-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/*
+ * Layout-page demos: each primitive full width, labelled, outlined, one
+ * below another — never squeezed into one column of a card mosaic.
+ */
+.layout-demo {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+}
+
+.layout-demo > h2 {
+  font-size: 1rem;
+}
+
+.layout-demo-frame {
+  border: 1px dashed var(--cs-border);
+  border-radius: var(--cs-radius);
+  padding: 16px;
+  background: var(--cs-surface);
+  min-width: 0;
+}
+
+.layout-demo-frame > * {
+  min-width: 0;
 }
 
 .stack > *,
@@ -366,7 +510,7 @@ h3 {
   margin-bottom: 18px;
   padding: clamp(22px, 5vw, 42px);
   border: 1px solid var(--cs-border);
-  border-radius: clamp(24px, 5vw, 36px);
+  border-radius: 24px;
   background:
     radial-gradient(
       520px 300px at 92% 0%,
@@ -374,7 +518,7 @@ h3 {
       transparent 70%
     ),
     var(--cs-surface);
-  box-shadow: var(--cs-shadow);
+  /* Static surface: hairline border, no shadow. Shadows mean floating. */
   overflow: hidden;
 }
 
@@ -397,7 +541,7 @@ h3 {
 
 .hero-panel .cs-stat {
   height: 100%;
-  border-radius: 18px;
+  border-radius: var(--cs-radius);
   background: color-mix(in srgb, var(--cs-surface) 82%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -439,13 +583,18 @@ h3 {
 }
 
 pre.code {
+  /* Snippets wrap instead of ending mid-line off screen; the inset
+     right-edge fade still hints that long lines continue. */
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: var(--cs-surface-2);
   border: 1px solid var(--cs-border);
-  border-radius: var(--cs-radius-sm);
+  border-radius: var(--cs-radius-field);
   padding: 12px;
   font-size: 0.8rem;
   line-height: 1.5;
+  box-shadow: inset -22px 0 14px -14px rgb(24 24 27 / 0.28);
 }
 
 .pager {
@@ -476,7 +625,9 @@ pre.code {
 
 @media (min-width: 700px) {
   .chrome-inner {
-    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+    /* Zero minimums: 180px side columns plus the centre pill overflowed
+       700-768px screens and clipped the settings gear. */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     min-height: 76px;
   }
 
@@ -538,6 +689,14 @@ pre.code {
     display: inline;
   }
 
+  .sub-row {
+    display: block;
+  }
+
+  .browse-row {
+    display: none;
+  }
+
   /*
    * The bottom bar retires here. Keeping both it and the masthead pill
    * would duplicate the same three destinations and waste vertical space.
@@ -556,7 +715,8 @@ pre.code {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
     margin-bottom: 18px;
   }
 
@@ -571,10 +731,11 @@ pre.code {
    */
   .shell .stack {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
+    align-items: start;
   }
 
-  .shell .stack > .cs-card {
+  /* Only action cards fill their row, so pinned actions align. */
+  .shell .stack > .cs-card--actions {
     height: 100%;
   }
 
@@ -592,6 +753,13 @@ pre.code {
   }
 }
 
+@media (min-width: 700px) and (max-width: 899px) {
+  /* Tablet masthead: icon-only search keeps the pill and gear on screen. */
+  .search-label {
+    display: none;
+  }
+}
+
 @media (min-width: 900px) {
   .search-btn kbd {
     display: inline-block;
@@ -603,26 +771,41 @@ pre.code {
 /* ------------------------------------------------------------------ */
 
 @media (min-width: 1024px) {
+  /*
+   * Real side columns, not justify-content: center. Centring left the
+   * sticky header spanning only the content columns, so its border and
+   * frosted background stopped short of the window edges (worse at
+   * 1920px). Side tracks absorb the extra width; the header spans all.
+   */
   .app-frame {
     display: grid;
-    grid-template-columns: var(--cs-sidebar-width) minmax(0, var(--cs-content-max));
-    justify-content: center;
-    column-gap: clamp(36px, 5vw, 76px);
-    padding-inline: var(--cs-gutter);
+    grid-template-columns:
+      minmax(var(--cs-gutter), 1fr)
+      calc(var(--cs-sidebar-width) + 56px)
+      minmax(0, var(--cs-content-max))
+      minmax(var(--cs-gutter), 1fr);
+    column-gap: 0;
+    padding-inline: 0;
   }
 
   .chrome {
     grid-column: 1 / -1;
-    margin-inline: calc(var(--cs-gutter) * -1);
+    margin-inline: 0;
   }
 
-  /*
-   * Align the masthead edges with the index/content grid below it. Without
-   * this, the brand and tools drift inward by one gutter on wide screens.
-   */
   .chrome-inner {
-    width: min(100%, calc(var(--cs-sidebar-width) + var(--cs-content-max) + 76px));
-    padding-inline: 0;
+    width: min(
+      100%,
+      calc(
+        var(--cs-sidebar-width) + var(--cs-content-max) + 56px + 2 * var(--cs-gutter)
+      )
+    );
+    padding-inline: var(--cs-gutter);
+  }
+
+  /* Search moves into the sidebar at desktop, beside the page index. */
+  .chrome-tools .search-btn {
+    display: none;
   }
 
   /*
@@ -631,6 +814,8 @@ pre.code {
    * component list behind a horizontal chip row on a large screen.
    */
   .page-nav {
+    grid-column: 2;
+    margin-right: 56px;
     position: sticky;
     top: 100px;
     right: auto;
@@ -660,7 +845,7 @@ pre.code {
 
   .page-nav .nav-section {
     display: block;
-    margin: 22px 0 6px;
+    margin: 18px 0 4px;
     padding: 0 12px;
     color: var(--cs-muted);
     font-size: 0.74rem;
@@ -673,19 +858,49 @@ pre.code {
     margin-top: 0;
   }
 
+  /* Compact 34px rows: 22 pages must fit a 900px-tall window without
+     hiding Recipes and the guides below the sidebar fold. Coarse
+     pointers (touch laptops/tablets) keep 44px targets below. */
   .page-nav .sub-nav {
     width: 100%;
-    min-height: 44px;
-    padding: 9px 12px;
-    border-radius: 12px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: var(--cs-radius-field);
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: 10px;
     font-family: var(--cs-font-body);
-    font-size: 0.94rem;
+    font-size: 0.875rem;
     font-weight: 620;
     text-align: left;
+  }
+
+  .page-nav .sidebar-search {
+    display: flex;
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 14px;
+    padding: 0 12px;
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius-control);
+    background: var(--cs-surface);
+    color: var(--cs-muted);
+    align-items: center;
+    gap: 8px;
+    font-family: var(--cs-font-body);
+    font-size: 0.875rem;
+    font-weight: 620;
+    cursor: pointer;
+  }
+
+  .page-nav .sidebar-search kbd {
+    margin-left: auto;
+    padding: 2px 6px;
+    border: 1px solid var(--cs-border);
+    border-radius: 6px;
+    background: var(--cs-surface-2);
+    font-size: 0.72rem;
   }
 
   .page-nav .sub-nav:hover {
@@ -699,6 +914,7 @@ pre.code {
   }
 
   .shell {
+    grid-column: 3;
     width: 100%;
     max-width: var(--cs-content-max);
     margin: 0;
@@ -740,6 +956,13 @@ pre.code {
    */
   .shell .stack--wide {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (pointer: coarse) {
+  /* Touch at desktop width still gets full-size targets. */
+  .page-nav .sub-nav {
+    min-height: 44px;
   }
 }
 

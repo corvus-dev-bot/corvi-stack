@@ -43,8 +43,10 @@ export function Breadcrumbs({
 /**
  * Page numbers with prev/next; current page announced.
  *
- * No props to configure: variation comes from composition, which
- * keeps every call site honest about what it renders.
+ * Long ranges collapse to first … neighbours … last so the control stays
+ * on one line at phone width instead of wrapping its last buttons.
+ *
+ * Props: page (1-based current), pages (total), onChange.
  */
 export function Pagination({
   page,
@@ -55,6 +57,16 @@ export function Pagination({
   pages: number;
   onChange: (page: number) => void;
 }) {
+  // Keep first, last, and the current page with one neighbour each side;
+  // everything else becomes a single ellipsis gap.
+  const wanted = new Set(
+    [1, pages, page - 1, page, page + 1].filter((n) => n >= 1 && n <= pages),
+  );
+  const items: (number | "gap")[] = [];
+  for (let n = 1; n <= pages; n += 1) {
+    if (wanted.has(n)) items.push(n);
+    else if (items[items.length - 1] !== "gap") items.push("gap");
+  }
   return (
     <nav aria-label="Pagination" className="cs-pagination">
       <button
@@ -65,17 +77,23 @@ export function Pagination({
       >
         <ChevronLeft size={18} aria-hidden />
       </button>
-      {Array.from({ length: pages }, (_, index) => index + 1).map((n) => (
-        <button
-          key={n}
-          type="button"
-          aria-label={`Page ${n}`}
-          aria-current={n === page ? "page" : undefined}
-          onClick={() => onChange(n)}
-        >
-          {n}
-        </button>
-      ))}
+      {items.map((item, index) =>
+        item === "gap" ? (
+          <span key={`gap-${index}`} className="cs-pagination-gap" aria-hidden>
+            …
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            aria-label={`Page ${item}`}
+            aria-current={item === page ? "page" : undefined}
+            onClick={() => onChange(item)}
+          >
+            {item}
+          </button>
+        ),
+      )}
       <button
         type="button"
         aria-label="Next page"

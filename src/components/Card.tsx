@@ -8,12 +8,23 @@
 import type { ReactNode } from "react";
 
 /**
- * Rounded surface card with a soft shadow.
+ * Flat hairline surface card (shadows are for floating layers only).
  *
- * Props: children. Required props carry the
- * content and state; optional ones only tune presentation, so the
- * default usage stays short and reviewable at a glance.
+ * Props:
+ * - children: the card content; one card, one topic.
+ * - className: layout variant, e.g. "cs-card--actions" to pin a
+ *   .card-actions row to the bottom edge across a grid row.
  */
-export function Card({ children }: { children: ReactNode }) {
-  return <section className="cs-card">{children}</section>;
+export function Card({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={className ? `cs-card ${className}` : "cs-card"}>
+      {children}
+    </section>
+  );
 }
