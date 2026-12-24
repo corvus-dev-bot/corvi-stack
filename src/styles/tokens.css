@@ -1,5 +1,13 @@
-/* Design tokens, written from scratch for Corvi Stack.
-   Calm zinc surfaces, black/white text, one accent: saffron amber. */
+/*
+ * Design tokens, written from scratch for Corvi Stack.
+ *
+ * The colour language stays calm zinc with black/white text and one accent:
+ * saffron amber. Typography follows Forma's default pairing, but the font
+ * files come from upstream Fontsource packages (Instrument Sans for body
+ * copy and Bricolage Grotesque for headings), never from Forma's folders.
+ * Layout tokens name the three useful widths once, so phone, tablet, and
+ * Mac/desktop rules do not invent slightly different containers per page.
+ */
 :root {
   --cs-bg: #fafafa;
   --cs-surface: #ffffff;
@@ -15,6 +23,15 @@
   --cs-radius-sm: 12px;
   --cs-chrome: rgb(255 255 255 / 0.78);
   --cs-shadow: 0 8px 30px rgb(24 24 27 / 0.08);
+  --cs-shadow-lift: 0 18px 48px rgb(24 24 27 / 0.13);
+  --cs-font-body: "Instrument Sans Variable", system-ui, sans-serif;
+  --cs-font-heading:
+    "Bricolage Grotesque Variable", "Instrument Sans Variable", system-ui, sans-serif;
+  --cs-page-max: 1320px;
+  --cs-reading-max: 820px;
+  --cs-content-max: 980px;
+  --cs-sidebar-width: 252px;
+  --cs-gutter: clamp(16px, 4vw, 40px);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -30,6 +47,7 @@
   --cs-danger: #f87171;
   --cs-chrome: rgb(24 24 27 / 0.78);
   --cs-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+  --cs-shadow-lift: 0 20px 52px rgb(0 0 0 / 0.52);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -46,6 +64,7 @@
     --cs-danger: #f87171;
     --cs-chrome: rgb(24 24 27 / 0.78);
     --cs-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+    --cs-shadow-lift: 0 20px 52px rgb(0 0 0 / 0.52);
     color-scheme: dark;
   }
 }

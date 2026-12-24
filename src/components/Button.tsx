@@ -10,13 +10,18 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 /**
  * Pill button. Variants: solid (default), accent, ghost.
  *
- * No props to configure: variation comes from composition, which
- * keeps every call site honest about what it renders.
+ * Props:
+ * - variant: intent, never a raw colour chosen at the call site.
+ * - className: layout-only additions (for example, an icon-only tool in the
+ *   masthead). It is merged after the primitive classes so the button keeps
+ *   its 44px target, focus treatment, and press motion.
+ * - All other native button props pass through unchanged.
  */
 export function Button({
   variant = "solid",
   type = "button",
   children,
+  className,
   ref,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -24,7 +29,9 @@ export function Button({
   children: ReactNode;
   ref?: Ref<HTMLButtonElement>;
 }) {
-  const cls = variant === "solid" ? "cs-button" : `cs-button cs-button--${variant}`;
+  const variantClass =
+    variant === "solid" ? "cs-button" : `cs-button cs-button--${variant}`;
+  const cls = className ? `${variantClass} ${className}` : variantClass;
   return (
     <button className={cls} ref={ref} type={type} {...props}>
       {children}
