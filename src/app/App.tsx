@@ -583,7 +583,7 @@ export function App() {
         <button
           type="button"
           className="sidebar-search"
-          aria-label="Search pages and components"
+          aria-label="Search the stack"
           onClick={() => setPaletteOpen(true)}
         >
           <Search size={16} aria-hidden /> Search <kbd aria-hidden>⌘K</kbd>
@@ -898,6 +898,7 @@ export function App() {
                               <button
                                 type="button"
                                 className="catalogue-row-main"
+                                aria-label={`${entry.name}, ${entry.kind}`}
                                 aria-expanded={expanded}
                                 onClick={() => setExpandedEntry(expanded ? null : key)}
                               >

@@ -144,7 +144,7 @@ describe("Visual review fixes", () => {
     window.localStorage.clear();
     window.location.hash = "#/catalogue";
     render(<App />);
-    const row = screen.getByRole("button", { name: "Button solid variant" });
+    const row = screen.getByRole("button", { name: "Button solid, variant" });
     expect(row.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(row);
     expect(row.getAttribute("aria-expanded")).toBe("true");
