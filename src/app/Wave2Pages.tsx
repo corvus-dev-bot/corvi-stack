@@ -686,7 +686,9 @@ function TreeBranch({
           <Badge>{treeBadge(node.note)}</Badge>
         </span>
       </div>
-      {open || !hasChildren ? <p className="cs-tree-note">{node.note}</p> : null}
+      {open || !hasChildren ? (
+        <p className="cs-tree-note">{node.note.replace(/\s+Committed\.$/, "")}</p>
+      ) : null}
       {open && node.children ? (
         <div className="cs-tree-children">
           {node.children.map((child) => (
@@ -717,9 +719,9 @@ export function ProjectTreePage() {
     <>
       <h1>Finished project tree</h1>
       <p className="lede">
-        What a finished repo built from this stack looks like. Tap a folder to expand.
-        Every line is badged Committed, Generated, or Never. Tap a name to select it;
-        use the chevron to expand a folder.
+        What a finished repo built from this stack looks like. Every line is badged
+        Committed, Generated, or Never. Tap a name to select it; use the chevron to
+        expand a folder.
       </p>
       <Card>
         <div className="cs-tree">

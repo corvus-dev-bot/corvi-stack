@@ -223,7 +223,7 @@ const tokenDefs: {
   { name: "--cs-text", type: "colour", value: "#18181b · dark #fafafa" },
   { name: "--cs-muted", type: "colour", value: "#52525b · dark #a1a1aa" },
   { name: "--cs-border", type: "colour", value: "#e4e4e7 · dark #3f3f46" },
-  { name: "--cs-accent", type: "colour", value: "#9c6508 · dark #f2b33d" },
+  { name: "--cs-accent", type: "colour", value: "#96600a · dark #f2b33d" },
   { name: "--cs-accent-fill", type: "colour", value: "#f2b33d, text #18181b" },
   { name: "--cs-accent-soft", type: "colour", value: "#fdf0d5 · dark #3a2a05" },
   { name: "--cs-radius", type: "radius", value: "16px · cards" },
@@ -286,11 +286,7 @@ function TokenCard({ token }: { token: (typeof tokenDefs)[number] }) {
       <div className="card-actions">
         <span className="token-value">{token.value}</span>
         <span className="muted" aria-live="polite">
-          {state === "done"
-            ? "Copied"
-            : state === "failed"
-              ? "Copy failed"
-              : "Tap preview to copy"}
+          {state === "done" ? "Copied" : state === "failed" ? "Copy failed" : ""}
         </span>
       </div>
     </Card>
@@ -706,11 +702,7 @@ export function App() {
                   value={String(catalogueCounts.live)}
                   change="components and patterns"
                 />
-                <Stat
-                  label="Themes"
-                  value="Light + dark"
-                  change="saffron amber accent"
-                />
+                <Stat label="Themes" value="2" change="light and dark, saffron amber" />
                 <Stat label="Screens" value="360→Mac" change="one responsive shell" />
               </Grid>
             </section>
@@ -1154,7 +1146,6 @@ export function App() {
                   >
                     More
                   </Button>
-                  <Badge>{play.progress}%</Badge>
                 </div>
               </Card>
               <Toast tone="success">Saved on this device.</Toast>

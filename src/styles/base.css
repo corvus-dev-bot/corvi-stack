@@ -877,6 +877,11 @@ pre.code {
   }
 
   .page-nav .sidebar-search {
+    /* Sticky inside the scrolling index: scrolling the current page
+       into view must not bury search above the fold. */
+    position: sticky;
+    top: 0;
+    z-index: 2;
     display: flex;
     width: 100%;
     min-height: 40px;

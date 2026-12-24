@@ -24,7 +24,10 @@ npm run dev
 
 Scripts contract (same names in every site made from this template):
 `dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `format:check`,
-plus `budget` and `sweep`.
+plus `budget`, `sweep`, and `test:visual` (layout geometry in real
+Chromium against `npm run preview`; unit tests in jsdom cannot see a
+clipped header or stretched card). First visual run needs
+`npx playwright install chromium`.
 
 ## Starting a new site (10-minute checklist)
 
@@ -40,7 +43,8 @@ plus `budget` and `sweep`.
 8. Run `npm run sweep` before the first push; keep any private-terms
    denylist outside the repository.
 9. Verify the live page at 360px, a tablet width, and a wide Mac/desktop
-   width, in light and dark. A stretched phone column is not a desktop design.
+   width, in light and dark (`npm run test:visual` covers 360–1920px).
+   A stretched phone column is not a desktop design.
 
 ## Notes
 

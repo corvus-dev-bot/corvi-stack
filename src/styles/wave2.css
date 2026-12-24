@@ -823,9 +823,9 @@ button.cs-list-row:active {
 
 .cs-tree-row {
   display: grid;
-  grid-template-columns: 28px 22px minmax(0, 1fr) auto;
+  grid-template-columns: 26px 20px minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 6px;
+  column-gap: 5px;
   min-height: 44px;
   padding: 4px 8px 4px 2px;
   border-radius: var(--cs-radius-field);
@@ -865,16 +865,27 @@ button.cs-list-row:active {
   background: transparent;
   color: var(--cs-text);
   font-family: ui-monospace, monospace;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 650;
   text-align: left;
   padding: 8px 2px;
   cursor: pointer;
-  overflow-wrap: anywhere;
+  /* Long unbroken names still wrap inside the row; ordinary names
+     like README.md do not break mid-extension. */
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .cs-tree-badge {
   flex: none;
+}
+
+/* Compact badge so the name track keeps room at 320px. */
+.cs-tree-badge .cs-badge {
+  min-height: 24px;
+  padding: 1px 7px;
+  font-size: 0.68rem;
+  white-space: nowrap;
 }
 
 /* The note is prose, not code: body font, no default <p> margins, and

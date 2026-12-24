@@ -15,6 +15,19 @@ export default tseslint.config(
     },
   },
   {
+    // The visual check runs in Node but measures inside the browser via
+    // page.evaluate, so it needs both sets of globals.
+    files: ["tests/visual.mjs"],
+    languageOptions: {
+      globals: {
+        process: "readonly",
+        console: "readonly",
+        document: "readonly",
+        innerHeight: "readonly",
+      },
+    },
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: { ...reactHooks.configs.recommended.rules },
