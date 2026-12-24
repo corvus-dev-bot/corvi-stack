@@ -2,14 +2,15 @@
  * Primitive styles.
  *
  * Every interactive primitive keeps a 44px touch target. Visual polish is
- * deliberately quiet: pill geometry, soft shadows, and spring/settle press
- * motion. The site chrome uses these same classes, so improving a primitive
+ * deliberately quiet: flat hairline surfaces, shadows only on floating
+ * layers (menus, dialogs, chrome), pills only for nav/chips/segments,
+ * and spring/settle press motion. The site chrome uses these same classes, so improving a primitive
  * improves the product shell and the catalogue at the same time.
  */
 .cs-button {
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--cs-radius-control);
   border: 1px solid transparent;
   background: var(--cs-text);
   color: var(--cs-bg);
@@ -18,7 +19,6 @@
   align-items: center;
   gap: 8px;
   font-weight: 680;
-  box-shadow: 0 1px 2px rgb(24 24 27 / 0.06);
   transition:
     transform 260ms cubic-bezier(0.22, 1.36, 0.36, 1),
     background-color 180ms ease,
@@ -28,15 +28,15 @@
 }
 .cs-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: var(--cs-shadow);
 }
 .cs-button:active:not(:disabled) {
   transform: scale(0.97);
   transition-duration: 80ms;
 }
 .cs-button--accent {
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
+  /* Bright saffron fill with near-black text in light mode. */
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
 }
 .cs-button--ghost {
   background: var(--cs-surface);
@@ -48,11 +48,11 @@
   cursor: not-allowed;
 }
 .cs-card {
-  background: color-mix(in srgb, var(--cs-surface) 94%, transparent);
-  border: 1px solid color-mix(in srgb, var(--cs-border) 82%, transparent);
+  /* Static content is flat: one hairline border, no shadow. */
+  background: var(--cs-surface);
+  border: 1px solid var(--cs-border);
   border-radius: var(--cs-radius);
   padding: clamp(18px, 3vw, 24px);
-  box-shadow: var(--cs-shadow);
 }
 .cs-segments {
   display: inline-flex;
@@ -81,7 +81,6 @@
 .cs-segments button[aria-checked="true"] {
   background: var(--cs-surface);
   color: var(--cs-text);
-  box-shadow: var(--cs-shadow);
 }
 /* Toggle: wide track (60x32) inside a 44px touch target. */
 .cs-toggle {
@@ -117,7 +116,7 @@
   transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .cs-toggle[aria-checked="true"]::before {
-  background: var(--cs-accent);
+  background: var(--cs-accent-fill);
 }
 .cs-toggle[aria-checked="true"]::after {
   transform: translateX(28px);
@@ -150,7 +149,7 @@
 }
 .cs-field input {
   min-height: 44px;
-  border-radius: var(--cs-radius-sm);
+  border-radius: var(--cs-radius-field);
   border: 1px solid var(--cs-border);
   background: var(--cs-surface);
   color: var(--cs-text);
@@ -158,6 +157,24 @@
   white-space: nowrap;
   width: 100%;
 }
+/* Progress always carries a visible label + value, so a 0% bar never
+   reads as a stray divider. */
+.cs-progress-wrap {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.cs-progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: var(--cs-muted);
+  font-size: 0.8125rem;
+  font-weight: 620;
+}
+
 .cs-progress {
   height: 10px;
   border-radius: 999px;
@@ -166,7 +183,7 @@
 }
 .cs-progress > div {
   height: 100%;
-  background: var(--cs-accent);
+  background: var(--cs-accent-fill);
   border-radius: inherit;
   transition: width 0.3s ease;
 }
@@ -216,8 +233,9 @@
 .cs-dialog {
   background: var(--cs-surface);
   color: var(--cs-text);
-  border-radius: var(--cs-radius);
+  border-radius: 24px;
   padding: 22px;
+  overflow-wrap: anywhere;
   width: min(100%, 480px);
   /*
    * Long sheets (Settings especially) scroll inside the dialog. Without a
@@ -227,7 +245,8 @@
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  box-shadow: var(--cs-shadow);
+  /* Floating layer: this one keeps its shadow. */
+  box-shadow: var(--cs-shadow-lift);
 }
 @media (min-width: 640px) {
   .cs-dialog-backdrop {
@@ -389,8 +408,9 @@ button:active {
     transform var(--cs-motion-fast) var(--cs-ease-spring);
 }
 .cs-check[aria-checked="true"] > span {
-  background: var(--cs-accent);
-  border-color: var(--cs-accent);
+  background: var(--cs-accent-fill);
+  border-color: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
 }
 .cs-check:active > span {
   transform: scale(0.92);
@@ -410,7 +430,7 @@ button:active {
 .cs-field select,
 .cs-field textarea {
   min-height: 44px;
-  border-radius: var(--cs-radius-sm);
+  border-radius: var(--cs-radius-field);
   border: 1px solid var(--cs-border);
   background: var(--cs-surface);
   color: var(--cs-text);
@@ -428,7 +448,7 @@ button:active {
   gap: 8px;
   min-height: 48px;
   border: 1px solid var(--cs-border);
-  border-radius: 999px;
+  border-radius: var(--cs-radius-control);
   background: var(--cs-surface);
   padding: 0 8px 0 14px;
   color: var(--cs-muted);
@@ -499,8 +519,8 @@ button:active {
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  background: var(--cs-accent);
-  color: var(--cs-on-accent);
+  background: var(--cs-accent-fill);
+  color: var(--cs-on-accent-fill);
   display: inline-grid;
   place-items: center;
   font-weight: 800;
@@ -529,7 +549,6 @@ button:active {
   padding: 16px 18px;
   border: 1px solid var(--cs-border);
   background: var(--cs-surface);
-  box-shadow: var(--cs-shadow);
   animation: cs-rise var(--cs-motion-settle) var(--cs-ease-settle);
 }
 .cs-toast--success {
@@ -549,6 +568,7 @@ button:active {
   overflow-x: auto;
   padding-bottom: 6px;
   scrollbar-width: none;
+  mask-image: linear-gradient(to right, black calc(100% - 36px), transparent);
 }
 .chip-row::-webkit-scrollbar {
   display: none;
@@ -575,6 +595,7 @@ button:active {
   border-radius: var(--cs-radius);
   padding: 16px;
   margin: 14px 0;
+  max-width: 100%;
   transition: max-width var(--cs-motion-settle) var(--cs-ease-settle);
 }
 .palette-row {
@@ -585,7 +606,7 @@ button:active {
   align-items: center;
   gap: 12px;
   border: 1px solid var(--cs-border);
-  border-radius: 14px;
+  border-radius: var(--cs-radius-control);
   background: var(--cs-surface);
   color: var(--cs-text);
   padding: 8px 14px;
@@ -688,4 +709,199 @@ button:active {
   .cs-spinner {
     animation: none !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Token previews, catalogue rows, grouped search                       */
+/* ------------------------------------------------------------------ */
+
+/* Each token is previewed by type: colour chip, radius corner, or a
+   moving dot on its easing curve. The whole preview is the copy button,
+   so "tap to copy" is literally true. */
+.token-preview {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  background: var(--cs-surface-2);
+  color: var(--cs-text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font: inherit;
+}
+
+.token-preview:hover {
+  border-color: var(--cs-accent);
+}
+
+.token-swatch {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-field);
+}
+
+.token-radius-sample {
+  width: 64px;
+  height: 44px;
+  border: 2px solid var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+
+.token-ease-track {
+  position: relative;
+  width: min(100%, 140px);
+  height: 28px;
+}
+
+.token-ease-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: var(--cs-accent-fill);
+  animation: cs-ease-demo 1.6s infinite alternate;
+}
+
+@keyframes cs-ease-demo {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(112px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token-ease-dot {
+    animation: none;
+  }
+}
+
+.token-value {
+  color: var(--cs-muted);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* Catalogue: compact grouped rows; the preview opens on tap instead of
+   105 full cards making a 26,000px phone page. */
+.catalogue-group {
+  margin-top: 22px;
+}
+
+.catalogue-group > h2 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.catalogue-list {
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius);
+  background: var(--cs-surface);
+  overflow: hidden;
+}
+
+.catalogue-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 14px;
+}
+
+.catalogue-row + .catalogue-row,
+.catalogue-preview {
+  border-top: 1px solid var(--cs-border);
+}
+
+.catalogue-row-main {
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cs-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.catalogue-row-main strong {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.catalogue-row-main small {
+  color: var(--cs-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.catalogue-icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--cs-radius-control);
+  background: transparent;
+  color: var(--cs-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.catalogue-icon-btn[aria-pressed="true"] {
+  color: var(--cs-accent);
+  background: var(--cs-accent-soft);
+}
+
+.catalogue-preview {
+  padding: 14px;
+  background: var(--cs-surface-2);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.catalogue-preview p {
+  margin: 0;
+}
+
+/* Command palette: grouped results with icon and description per row. */
+.palette-group {
+  margin: 14px 0 6px;
+  color: var(--cs-muted);
+  font-size: 0.78rem;
+  font-weight: 780;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.palette-row .palette-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  text-align: left;
+}
+
+.palette-row .palette-copy small {
+  color: var(--cs-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.palette-row .palette-icon {
+  flex: none;
+  color: var(--cs-muted);
+  display: grid;
+  place-items: center;
 }

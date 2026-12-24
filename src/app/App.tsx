@@ -18,8 +18,11 @@ import {
   Blocks,
   Bookmark,
   Check,
+  ChevronDown,
+  ChevronRight,
   Copy,
   Feather,
+  FileText,
   GitBranch,
   Home,
   Moon,
@@ -131,6 +134,8 @@ const pages = [
   ...guidePages,
 ] as const;
 type PageId = (typeof pages)[number]["id"];
+/** Unknown hashes get their own page instead of silently opening another. */
+type RouteId = PageId | "not-found";
 type SubId = (typeof subPages)[number]["id"];
 type GuideId = (typeof guidePages)[number]["id"];
 const isSub = (id: PageId): id is SubId => subPages.some((s) => s.id === id);
@@ -138,14 +143,17 @@ const isGuide = (id: PageId): id is GuideId => guidePages.some((s) => s.id === i
 
 /** Hash wins for linkability; otherwise reopen where you left off. */
 function usePage() {
-  const read = (): PageId => {
+  const read = (): RouteId => {
     const id = window.location.hash.replace("#/", "");
     if (id === "components") return "catalogue";
     if (pages.some((p) => p.id === id)) return id as PageId;
+    // A non-empty unknown hash is a broken link: say so, and do not
+    // overwrite the saved page the visitor actually left off on.
+    if (id) return "not-found";
     const saved = loadSave<string>("page", "start");
     return pages.some((p) => p.id === saved) ? (saved as PageId) : "start";
   };
-  const [page, setPage] = useState<PageId>(read);
+  const [page, setPage] = useState<RouteId>(read);
   useEffect(() => {
     const onHash = () => {
       setPage(read());
@@ -163,7 +171,7 @@ function usePage() {
   return { page, go };
 }
 
-/** One-click copy with honest feedback; clipboard can be unavailable. */
+/** One-click copy with clear feedback; clipboard can be unavailable. */
 function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   return (
@@ -195,6 +203,93 @@ function CodeBlock({ code }: { code: string }) {
       <pre className="code">{code}</pre>
       <CopyButton text={code} label="Copy code" />
     </div>
+  );
+}
+
+/**
+ * Token definitions for the Tokens page. Each token carries its type so
+ * the preview matches the value: a colour chip for colours, a rounded
+ * corner for radii, a moving dot for easings. Values are shown in words
+ * on every card, and tapping the preview copies the variable.
+ */
+const tokenDefs: {
+  name: string;
+  type: "colour" | "radius" | "easing";
+  value: string;
+}[] = [
+  { name: "--cs-bg", type: "colour", value: "#f4f4f5 · dark #09090b" },
+  { name: "--cs-surface", type: "colour", value: "#ffffff · dark #18181b" },
+  { name: "--cs-surface-2", type: "colour", value: "#e9e9ec · dark #27272a" },
+  { name: "--cs-text", type: "colour", value: "#18181b · dark #fafafa" },
+  { name: "--cs-muted", type: "colour", value: "#52525b · dark #a1a1aa" },
+  { name: "--cs-border", type: "colour", value: "#e4e4e7 · dark #3f3f46" },
+  { name: "--cs-accent", type: "colour", value: "#96600a · dark #f2b33d" },
+  { name: "--cs-accent-fill", type: "colour", value: "#f2b33d, text #18181b" },
+  { name: "--cs-accent-soft", type: "colour", value: "#fdf0d5 · dark #3a2a05" },
+  { name: "--cs-radius", type: "radius", value: "16px · cards" },
+  { name: "--cs-radius-control", type: "radius", value: "12px · controls" },
+  { name: "--cs-radius-field", type: "radius", value: "8px · fields" },
+  {
+    name: "--cs-ease-settle",
+    type: "easing",
+    value: "cubic-bezier(0.22, 1, 0.36, 1)",
+  },
+  {
+    name: "--cs-ease-spring",
+    type: "easing",
+    value: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+  },
+];
+
+/** One token card; the preview itself is the copy button. */
+function TokenCard({ token }: { token: (typeof tokenDefs)[number] }) {
+  const [state, setState] = useState<"idle" | "done" | "failed">("idle");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`var(${token.name})`);
+      setState("done");
+    } catch {
+      setState("failed");
+    }
+    window.setTimeout(() => setState("idle"), 1600);
+  };
+  return (
+    <Card className="cs-card--actions">
+      <h2>{token.name}</h2>
+      <button
+        type="button"
+        className="token-preview"
+        aria-label={`Copy var(${token.name})`}
+        onClick={copy}
+      >
+        {token.type === "colour" ? (
+          <span
+            className="token-swatch"
+            aria-hidden
+            style={{ background: `var(${token.name})` }}
+          />
+        ) : token.type === "radius" ? (
+          <span
+            className="token-radius-sample"
+            aria-hidden
+            style={{ borderRadius: `var(${token.name})` }}
+          />
+        ) : (
+          <span className="token-ease-track" aria-hidden>
+            <span
+              className="token-ease-dot"
+              style={{ animationTimingFunction: `var(${token.name})` }}
+            />
+          </span>
+        )}
+      </button>
+      <div className="card-actions">
+        <span className="token-value">{token.value}</span>
+        <span className="muted" aria-live="polite">
+          {state === "done" ? "Copied" : state === "failed" ? "Copy failed" : ""}
+        </span>
+      </div>
+    </Card>
   );
 }
 
@@ -252,6 +347,8 @@ export function App() {
   const { settings, update, reset } = useSettings();
   const { page, go } = usePage();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [browseOpen, setBrowseOpen] = useState(false);
+  const [expandedEntry, setExpandedEntry] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -298,11 +395,33 @@ export function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  /*
+   * Keep the current page visible in whichever navigation is showing:
+   * the desktop sidebar (Recipes/guides sit below the fold otherwise)
+   * and the tablet segment row. Runs after every page change.
+   */
+  useEffect(() => {
+    document
+      .querySelectorAll(
+        ".page-nav .sub-nav[aria-current=page], .sub-row [aria-checked=true]",
+      )
+      .forEach((el) => el.scrollIntoView?.({ block: "nearest", inline: "center" }));
+  }, [page]);
+
   const paletteResults = useMemo(() => {
     const q = paletteQuery.trim().toLowerCase();
     const pageHits = pages
       .filter((p) => !q || p.label.toLowerCase().includes(q))
-      .map((p) => ({ label: p.label, hint: "Page", go: () => go(p.id) }));
+      .map((p) => ({
+        label: p.label,
+        group: "Pages",
+        description: isSub(p.id)
+          ? "Components page"
+          : isGuide(p.id)
+            ? "GitHub guide"
+            : "Start page",
+        go: () => go(p.id),
+      }));
     const synonyms: Record<string, string> = {
       dropdown: "Select",
       switch: "Toggle",
@@ -315,7 +434,8 @@ export function App() {
       .slice(0, 8)
       .map((entry) => ({
         label: entry.name,
-        hint: `${entry.category} · ${entry.status}`,
+        group: "Components",
+        description: `${entry.category} · ${entry.kind} · ${entry.detail}`,
         go: () => {
           setCatalogueQuery(entry.name);
           go("catalogue");
@@ -350,9 +470,19 @@ export function App() {
    * pill, documentation index, and breadcrumbs all read these values, so
    * they cannot disagree about which section owns the current page.
    */
-  const activeTab = isSub(page) ? "components" : isGuide(page) ? "github" : "start";
+  const activeTab =
+    page !== "not-found" && isSub(page)
+      ? "components"
+      : page !== "not-found" && isGuide(page)
+        ? "github"
+        : "start";
   const currentPage = pages.find((entry) => entry.id === page);
-  const currentLabel = page === "start" ? "Overview" : (currentPage?.label ?? "Start");
+  const currentLabel =
+    page === "not-found"
+      ? "Page not found"
+      : page === "start"
+        ? "Overview"
+        : (currentPage?.label ?? "Start");
   const sectionLabel =
     activeTab === "components"
       ? "Components"
@@ -383,7 +513,7 @@ export function App() {
             </span>
             <span className="brand-copy">
               <strong>Corvi Stack</strong>
-              <small>{catalogueCounts.live} live components</small>
+              <small>Phone-first starter</small>
             </span>
           </button>
 
@@ -446,6 +576,14 @@ export function App() {
           </button>
         ))}
 
+        <button
+          type="button"
+          className="sidebar-search"
+          aria-label="Search the stack"
+          onClick={() => setPaletteOpen(true)}
+        >
+          <Search size={16} aria-hidden /> Search <kbd aria-hidden>⌘K</kbd>
+        </button>
         <span className="nav-section">Start</span>
         <button
           type="button"
@@ -501,9 +639,22 @@ export function App() {
               else go("start");
             }}
           />
-          <Badge>{catalogueCounts.live} live</Badge>
         </div>
-        {isSub(page) ? (
+        {page !== "not-found" && (isSub(page) || isGuide(page)) ? (
+          <div className="browse-row">
+            <Button
+              variant="ghost"
+              className="browse-btn"
+              aria-haspopup="dialog"
+              aria-expanded={browseOpen}
+              onClick={() => setBrowseOpen(true)}
+            >
+              <span>Browse · {currentLabel}</span>
+              <ChevronDown size={18} aria-hidden />
+            </Button>
+          </div>
+        ) : null}
+        {page !== "not-found" && isSub(page) ? (
           <div className="sub-row">
             <Segments<SubId>
               label="Component pages"
@@ -513,7 +664,7 @@ export function App() {
             />
           </div>
         ) : null}
-        {isGuide(page) ? (
+        {page !== "not-found" && isGuide(page) ? (
           <div className="sub-row">
             <Segments<GuideId>
               label="Guide pages"
@@ -551,11 +702,7 @@ export function App() {
                   value={String(catalogueCounts.live)}
                   change="components and patterns"
                 />
-                <Stat
-                  label="Mapped"
-                  value={String(catalogueCounts.total)}
-                  change="honest count"
-                />
+                <Stat label="Themes" value="2" change="light and dark, saffron amber" />
                 <Stat label="Screens" value="360→Mac" change="one responsive shell" />
               </Grid>
             </section>
@@ -590,10 +737,10 @@ export function App() {
                 <h2>Your progress</h2>
                 <Progress
                   label="Glossary learned"
+                  detail={`${learned.length} of ${glossary.length} learned`}
                   value={(learned.length / glossary.length) * 100}
                 />
                 <p className="muted">
-                  {learned.length} of {glossary.length} glossary terms learned ·{" "}
                   {favourites.length} favourite components · {checks.length} review
                   checks ticked. All local, resettable in settings.
                 </p>
@@ -622,6 +769,7 @@ export function App() {
             </p>
             <Progress
               label="Glossary learned"
+              detail={`${learned.length} of ${glossary.length} learned`}
               value={(learned.length / glossary.length) * 100}
             />
             <div style={{ marginTop: 14 }}>
@@ -634,26 +782,38 @@ export function App() {
             </div>
             <div className="stack stack--wide stagger">
               {visibleGlossary.map(([term, group, def]) => (
-                <Card key={term}>
+                <Card key={term} className="cs-card--actions">
                   <div className="row" style={{ justifyContent: "space-between" }}>
                     <h2>{term}</h2>
                     <Badge>{group}</Badge>
                   </div>
                   <p className="muted">{def}</p>
-                  <div className="row">
+                  {/* Icon actions pinned to the card bottom, so they line
+                      up however long the definition above them is. */}
+                  <div className="card-actions">
                     <Chip
                       pressed={bookmarks.includes(term)}
+                      ariaLabel={
+                        bookmarks.includes(term)
+                          ? `Remove bookmark for ${term}`
+                          : `Bookmark ${term}`
+                      }
+                      title="Bookmark"
                       onClick={() => toggleIn(bookmarks, term, setBookmarks)}
                     >
-                      <Bookmark size={15} aria-hidden />{" "}
-                      {bookmarks.includes(term) ? "Bookmarked" : "Bookmark"}
+                      <Bookmark size={16} aria-hidden />
                     </Chip>
                     <Chip
                       pressed={learned.includes(term)}
+                      ariaLabel={
+                        learned.includes(term)
+                          ? `Mark ${term} not learned`
+                          : `Mark ${term} learned`
+                      }
+                      title="Mark learned"
                       onClick={() => toggleIn(learned, term, setLearned)}
                     >
-                      <Check size={15} aria-hidden />{" "}
-                      {learned.includes(term) ? "Learned" : "Mark learned"}
+                      <Check size={16} aria-hidden />
                     </Chip>
                   </div>
                 </Card>
@@ -671,9 +831,8 @@ export function App() {
           <>
             <h1>Catalogue</h1>
             <p className="lede">
-              Honest count: {catalogueCounts.live} live, {catalogueCounts.planned}{" "}
-              planned, {catalogueCounts.total} mapped. Primitives, named variants, and
-              patterns count once each, labelled by kind.
+              Every component and pattern in the stack, grouped by job. Tap a row for
+              its preview; star favourites to keep them close.
             </p>
             <SearchField
               label="Search catalogue"
@@ -685,7 +844,8 @@ export function App() {
               {[
                 "all",
                 "live",
-                "planned",
+                // Hide the Planned filter while nothing is planned.
+                ...(catalogueCounts.planned > 0 ? ["planned"] : []),
                 "favourites",
                 "Actions",
                 "Forms",
@@ -707,41 +867,86 @@ export function App() {
               ))}
             </div>
             <p className="muted">
-              {visibleCatalogue.length} shown. Star favourites; they save on-device.
+              {visibleCatalogue.length} shown. Favourites save on-device.
             </p>
-            <div className="stack stack--wide stagger">
-              {visibleCatalogue.map((entry) => (
-                <Card key={`${entry.category}-${entry.name}`}>
-                  <div className="row" style={{ justifyContent: "space-between" }}>
-                    <h2>{entry.name}</h2>
-                    <Badge>{entry.status}</Badge>
+            {/*
+             * Compact grouped rows instead of a card per entry: the full
+             * list stays scannable on a phone, and the preview (detail,
+             * kind, copy-for-AI) opens on tap under its row.
+             */}
+            {[...new Set(visibleCatalogue.map((entry) => entry.category))].map(
+              (category) => (
+                <section key={category} className="catalogue-group">
+                  <h2>{category}</h2>
+                  <div className="catalogue-list">
+                    {visibleCatalogue
+                      .filter((entry) => entry.category === category)
+                      .map((entry) => {
+                        const key = `${entry.category}-${entry.name}`;
+                        const expanded = expandedEntry === key;
+                        return (
+                          <div key={key}>
+                            <div className="catalogue-row">
+                              <button
+                                type="button"
+                                className="catalogue-row-main"
+                                aria-label={`${entry.name}, ${entry.kind}`}
+                                aria-expanded={expanded}
+                                onClick={() => setExpandedEntry(expanded ? null : key)}
+                              >
+                                <strong>{entry.name}</strong>
+                                <small>{entry.kind}</small>
+                              </button>
+                              <button
+                                type="button"
+                                className="catalogue-icon-btn"
+                                aria-pressed={favourites.includes(entry.name)}
+                                aria-label={
+                                  favourites.includes(entry.name)
+                                    ? `Remove ${entry.name} from favourites`
+                                    : `Star ${entry.name} as favourite`
+                                }
+                                title="Favourite"
+                                onClick={() =>
+                                  toggleIn(favourites, entry.name, setFavourites)
+                                }
+                              >
+                                <Star size={17} aria-hidden />
+                              </button>
+                              <span className="catalogue-icon-btn" aria-hidden>
+                                {expanded ? (
+                                  <ChevronDown size={17} />
+                                ) : (
+                                  <ChevronRight size={17} />
+                                )}
+                              </span>
+                            </div>
+                            {expanded ? (
+                              <div className="catalogue-preview">
+                                <p className="muted">
+                                  {entry.category} · {entry.kind} · {entry.status}.{" "}
+                                  {entry.detail}
+                                </p>
+                                <CopyButton
+                                  label="Copy for AI"
+                                  text={`Component: ${entry.name}\nCategory: ${entry.category}\nKind: ${entry.kind}\nStatus: ${entry.status}\nUse: ${entry.detail}\nRules: 44px targets, 360px first, light+dark, designed empty/loading/error, reduce-motion safe.`}
+                                />
+                              </div>
+                            ) : null}
+                          </div>
+                        );
+                      })}
                   </div>
-                  <p className="muted">
-                    {entry.category} · {entry.kind}. {entry.detail}
-                  </p>
-                  <div className="row">
-                    <Chip
-                      pressed={favourites.includes(entry.name)}
-                      onClick={() => toggleIn(favourites, entry.name, setFavourites)}
-                    >
-                      <Star size={15} aria-hidden />{" "}
-                      {favourites.includes(entry.name) ? "Favourite" : "Star"}
-                    </Chip>
-                    <CopyButton
-                      label="Copy for AI"
-                      text={`Component: ${entry.name}\nCategory: ${entry.category}\nKind: ${entry.kind}\nStatus: ${entry.status}\nUse: ${entry.detail}\nRules: 44px targets, 360px first, light+dark, designed empty/loading/error, reduce-motion safe.`}
-                    />
-                  </div>
-                </Card>
-              ))}
-              {visibleCatalogue.length === 0 ? (
-                <Card>
-                  <EmptyState title="Nothing matches">
-                    Clear search or pick another filter.
-                  </EmptyState>
-                </Card>
-              ) : null}
-            </div>
+                </section>
+              ),
+            )}
+            {visibleCatalogue.length === 0 ? (
+              <Card>
+                <EmptyState title="Nothing matches">
+                  Clear search or pick another filter.
+                </EmptyState>
+              </Card>
+            ) : null}
           </>
         ) : null}
 
@@ -749,41 +954,12 @@ export function App() {
           <>
             <h1>Tokens</h1>
             <p className="lede">
-              Calm zinc, black/white text, one saffron amber accent. Tap a swatch to
+              Calm zinc, black/white text, one saffron amber accent. Tap a preview to
               copy its variable.
             </p>
             <div className="stack stack--wide stagger">
-              {[
-                "--cs-bg",
-                "--cs-surface",
-                "--cs-surface-2",
-                "--cs-text",
-                "--cs-muted",
-                "--cs-border",
-                "--cs-accent",
-                "--cs-accent-soft",
-                "--cs-radius",
-                "--cs-ease-settle",
-                "--cs-ease-spring",
-              ].map((token) => (
-                <Card key={token}>
-                  <div className="row" style={{ justifyContent: "space-between" }}>
-                    <span className="row">
-                      <span
-                        aria-hidden
-                        style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 10,
-                          border: "1px solid var(--cs-border)",
-                          background: `var(${token})`,
-                        }}
-                      />
-                      <h2>{token}</h2>
-                    </span>
-                    <CopyButton text={`var(${token})`} label="Copy var" />
-                  </div>
-                </Card>
+              {tokenDefs.map((token) => (
+                <TokenCard key={token.name} token={token} />
               ))}
             </div>
           </>
@@ -930,7 +1106,7 @@ export function App() {
                   placeholder="Saved on this device"
                 />
                 <CodeBlock
-                  code={`<Field label="Your name" value={name} onChange={setName} />`}
+                  code={`<Field\n  label="Your name"\n  value={name}\n  onChange={setName}\n/>`}
                 />
               </Card>
             </div>
@@ -970,7 +1146,6 @@ export function App() {
                   >
                     More
                   </Button>
-                  <Badge>{play.progress}%</Badge>
                 </div>
               </Card>
               <Toast tone="success">Saved on this device.</Toast>
@@ -994,8 +1169,8 @@ export function App() {
           <>
             <h1>Motion</h1>
             <p className="lede">
-              Premium feel, honest physics: transform and opacity only, interruptible,
-              spring for touch, settle for arrival. Reduce motion stills everything.
+              Transform and opacity only, interruptible, spring for touch, settle for
+              arrival. Reduce motion stills everything.
             </p>
             <div className="stack stagger">
               <Card>
@@ -1033,7 +1208,7 @@ export function App() {
                 <p className="muted">
                   Animate transform/opacity only. Never block input. Every animation
                   interruptible. Honour prefers-reduced-motion and the settings switch.
-                  No fake frame-rate claims — verify on a real phone.
+                  Verify the feel on a real phone.
                 </p>
               </Card>
             </div>
@@ -1195,8 +1370,8 @@ export function App() {
                   "One logical change per branch and PR; commit locally at checkpoints.",
                 ],
                 [
-                  "3 · Catalogue waves",
-                  "Primitives first, then forms/navigation/data/feedback, patterns last. Count honestly.",
+                  "3 · Catalogue groups",
+                  "Primitives first, then forms/navigation/data/feedback, patterns last. Label every entry by kind.",
                 ],
                 [
                   "4 · Guardrails",
@@ -1232,6 +1407,7 @@ export function App() {
             </p>
             <Progress
               label="Review checklist"
+              detail={`${checks.length} of ${checklistItems.length} done`}
               value={(checks.length / checklistItems.length) * 100}
             />
             <div className="stack stagger">
@@ -1260,7 +1436,7 @@ export function App() {
                 </div>
               </Card>
               <Card>
-                <h2>Honest labels</h2>
+                <h2>Label the evidence</h2>
                 <p className="muted">
                   A conditional pass names its missing evidence. Screenshots are layout
                   evidence; taps, drags, and saves must be exercised. Real-phone feel is
@@ -1271,26 +1447,46 @@ export function App() {
           </>
         ) : null}
 
-        <nav className="pager" aria-label="Previous and next page">
-          {pages.findIndex((p) => p.id === page) > 0 ? (
-            <Button
-              variant="ghost"
-              onClick={() => go(pages[pages.findIndex((p) => p.id === page) - 1].id)}
-            >
-              ← {pages[pages.findIndex((p) => p.id === page) - 1].label}
-            </Button>
-          ) : (
-            <span />
-          )}
-          {pages.findIndex((p) => p.id === page) < pages.length - 1 ? (
-            <Button
-              variant="ghost"
-              onClick={() => go(pages[pages.findIndex((p) => p.id === page) + 1].id)}
-            >
-              {pages[pages.findIndex((p) => p.id === page) + 1].label} →
-            </Button>
-          ) : null}
-        </nav>
+        {page === "not-found" ? (
+          <>
+            <h1>Page not found</h1>
+            <p className="lede">
+              That link does not match a page in this stack. It may have moved, or the
+              address may have a typo.
+            </p>
+            <div className="row">
+              <Button variant="accent" onClick={() => go("start")}>
+                Go to Start
+              </Button>
+              <Button variant="ghost" onClick={() => go("catalogue")}>
+                Browse components
+              </Button>
+            </div>
+          </>
+        ) : null}
+
+        {page === "not-found" ? null : (
+          <nav className="pager" aria-label="Previous and next page">
+            {pages.findIndex((p) => p.id === page) > 0 ? (
+              <Button
+                variant="ghost"
+                onClick={() => go(pages[pages.findIndex((p) => p.id === page) - 1].id)}
+              >
+                ← {pages[pages.findIndex((p) => p.id === page) - 1].label}
+              </Button>
+            ) : (
+              <span />
+            )}
+            {pages.findIndex((p) => p.id === page) < pages.length - 1 ? (
+              <Button
+                variant="ghost"
+                onClick={() => go(pages[pages.findIndex((p) => p.id === page) + 1].id)}
+              >
+                {pages[pages.findIndex((p) => p.id === page) + 1].label} →
+              </Button>
+            ) : null}
+          </nav>
+        )}
 
         <Footer>
           <span className="footer-brand">
@@ -1300,13 +1496,45 @@ export function App() {
             Phone-first, tablet-aware, and wide-screen ready. Local saves stay on this
             device.
           </span>
-          <span className="row">
-            <Badge>Instrument Sans</Badge>
-            <Badge>Bricolage Grotesque</Badge>
-            <Badge>MIT</Badge>
-          </span>
         </Footer>
       </main>
+
+      {browseOpen ? (
+        <Dialog title="Browse pages" onClose={() => setBrowseOpen(false)}>
+          <div className="browse-list">
+            <h3>Components</h3>
+            {subPages.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={page === id ? "page" : undefined}
+                onClick={() => {
+                  setBrowseOpen(false);
+                  go(id);
+                }}
+              >
+                {label}
+                {page === id ? <Check size={17} aria-hidden /> : null}
+              </button>
+            ))}
+            <h3>GitHub guides</h3>
+            {guidePages.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={page === id ? "page" : undefined}
+                onClick={() => {
+                  setBrowseOpen(false);
+                  go(id);
+                }}
+              >
+                {label}
+                {page === id ? <Check size={17} aria-hidden /> : null}
+              </button>
+            ))}
+          </div>
+        </Dialog>
+      ) : null}
 
       {paletteOpen ? (
         <Dialog title="Jump to" onClose={() => setPaletteOpen(false)}>
@@ -1316,21 +1544,41 @@ export function App() {
             onChange={setPaletteQuery}
             placeholder="Try dropdown, toggle, glossary"
           />
-          <div className="stack" style={{ marginTop: 14 }}>
-            {paletteResults.map((result) => (
-              <button
-                key={`${result.label}-${result.hint}`}
-                type="button"
-                className="palette-row"
-                onClick={() => {
-                  setPaletteOpen(false);
-                  result.go();
-                }}
-              >
-                <span>{result.label}</span>
-                <Badge>{result.hint}</Badge>
-              </button>
-            ))}
+          <div style={{ marginTop: 6 }}>
+            {["Pages", "Components"].map((group) => {
+              const rows = paletteResults.filter((r) => r.group === group);
+              if (rows.length === 0) return null;
+              return (
+                <div key={group}>
+                  <h3 className="palette-group">{group}</h3>
+                  <div className="stack" style={{ marginTop: 0, gap: 8 }}>
+                    {rows.map((result) => (
+                      <button
+                        key={`${result.group}-${result.label}`}
+                        type="button"
+                        className="palette-row"
+                        onClick={() => {
+                          setPaletteOpen(false);
+                          result.go();
+                        }}
+                      >
+                        <span className="palette-icon" aria-hidden>
+                          {group === "Pages" ? (
+                            <FileText size={18} />
+                          ) : (
+                            <Blocks size={18} />
+                          )}
+                        </span>
+                        <span className="palette-copy">
+                          <span>{result.label}</span>
+                          <small>{result.description}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
             {paletteResults.length === 0 ? (
               <p className="muted">No matches. Try a shorter word.</p>
             ) : null}

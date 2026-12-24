@@ -5,10 +5,12 @@
  * Pages compose primitives only — if a demo needs new behaviour, the behaviour
  * belongs in a component first so the catalogue stays reusable, not page-bound.
  */
+import { ChevronDown, ChevronRight, File, Folder, FolderOpen } from "lucide-react";
 import { useState } from "react";
 import {
   AudioPlayer,
   BackButton,
+  Badge,
   Banner,
   BarChart,
   BoardCard,
@@ -71,7 +73,7 @@ import {
 } from "../components";
 import { Button } from "../components/Button";
 
-/** Wave 2 grouped demo pages: every planned entry, live and tappable. */
+/** Grouped demo pages: every catalogue entry, live and tappable. */
 
 export function ActionsPage() {
   const [group, setGroup] = useState("Day");
@@ -311,8 +313,8 @@ export function DataPage() {
             ]}
           />
           <div className="cs-grid">
-            <Stat label="Live entries" value="105" change="Wave 2 complete" />
-            <Stat label="Planned" value="0" change="Honest count" />
+            <Stat label="Entries" value="Grouped" change="by category" />
+            <Stat label="Kinds" value="3" change="primitive · variant · pattern" />
           </div>
         </Card>
         <Card>
@@ -337,12 +339,16 @@ export function DataPage() {
         <Card>
           <Timeline
             items={[
-              { when: "Today", title: "Wave 2 live", detail: "Planned 60 built" },
-              { when: "Earlier", title: "Wave 1", detail: "45 live, 60 planned" },
+              {
+                when: "Today",
+                title: "Catalogue complete",
+                detail: "Every entry live",
+              },
+              { when: "Earlier", title: "First slice", detail: "Primitives first" },
             ]}
           />
           <BoardCard
-            title="Ship Wave 2"
+            title="Ship the slice"
             status={board}
             onMove={() => setBoard(board === "To do" ? "Doing" : "Done")}
           />
@@ -373,30 +379,50 @@ export function LayoutPage() {
     <>
       <h1>Layout</h1>
       <p className="lede">Container, section, cluster, grid, hero, footer.</p>
+      {/*
+       * Each primitive gets a full-width labelled outline, one below
+       * another. Squeezing them into a two-column card mosaic made the
+       * hero, container and footer look misaligned and broken.
+       */}
       <div className="stack stagger">
-        <Hero
-          title="Build calm, ship premium"
-          detail="One promise, one action, saffron amber accent."
-          actionLabel="Start building"
-        />
-        <Container>
-          <Section title="Section in a container">
-            <Cluster>
-              <Button>Solid</Button>
-              <Button variant="ghost">Ghost</Button>
-            </Cluster>
-            <Grid>
-              <Stat label="Grid cell" value="1" />
-              <Stat label="Grid cell" value="2" />
-            </Grid>
-          </Section>
-        </Container>
-        <Footer>
-          <span>
-            Corvi Stack demo footer — static page-end content, not navigation.
-          </span>
-          <span>Local saves only. No tracking.</span>
-        </Footer>
+        <section className="layout-demo">
+          <h2>Hero</h2>
+          <div className="layout-demo-frame">
+            <Hero
+              title="Build calm, ship premium"
+              detail="One promise, one action, saffron amber accent."
+              actionLabel="Start building"
+            />
+          </div>
+        </section>
+        <section className="layout-demo">
+          <h2>Container + section + cluster + grid</h2>
+          <div className="layout-demo-frame">
+            <Container>
+              <Section title="Section in a container">
+                <Cluster>
+                  <Button>Solid</Button>
+                  <Button variant="ghost">Ghost</Button>
+                </Cluster>
+                <Grid>
+                  <Stat label="Grid cell" value="1" />
+                  <Stat label="Grid cell" value="2" />
+                </Grid>
+              </Section>
+            </Container>
+          </div>
+        </section>
+        <section className="layout-demo">
+          <h2>Footer</h2>
+          <div className="layout-demo-frame">
+            <Footer>
+              <span>
+                Corvi Stack demo footer — static page-end content, not navigation.
+              </span>
+              <span>Local saves only. No tracking.</span>
+            </Footer>
+          </div>
+        </section>
       </div>
     </>
   );
@@ -526,7 +552,9 @@ const projectTree: TreeNode[] = [
       {
         name: "docs/",
         note: "Catalogue, guides, glossary source. Committed.",
-        children: [{ name: "catalogue.md", note: "Honest live/planned count rule." }],
+        children: [
+          { name: "catalogue.md", note: "Catalogue entries by kind. Committed." },
+        ],
       },
       {
         name: "scripts/",
@@ -577,25 +605,104 @@ const projectTree: TreeNode[] = [
   },
 ];
 
-function TreeBranch({ node, depth }: { node: TreeNode; depth: number }) {
+/**
+ * Which badge a tree line earns, derived from its note so the data stays
+ * one list: secrets/never first, then generated output, else committed.
+ */
+function treeBadge(note: string): string {
+  if (/never/i.test(note)) return "Never";
+  if (/generated/i.test(note)) return "Generated";
+  return "Committed";
+}
+
+/**
+ * One tree row plus its children.
+ *
+ * Disclosure (expand) and selection are separate controls: the chevron
+ * opens a folder, tapping the name selects the row. Fixed disclosure and
+ * icon columns keep labels aligned; leaves keep an empty disclosure slot.
+ * Indentation comes from nested .cs-tree-children containers with guide
+ * lines, applied once per depth.
+ *
+ * Props: node (name, note, children), depth, selected path, onSelect.
+ */
+function TreeBranch({
+  node,
+  depth,
+  path,
+  selected,
+  onSelect,
+}: {
+  node: TreeNode;
+  depth: number;
+  path: string;
+  selected: string;
+  onSelect: (path: string) => void;
+}) {
   const [open, setOpen] = useState(depth === 0);
   const hasChildren = Boolean(node.children?.length);
+  const isSelected = selected === path;
   return (
-    <div style={{ marginLeft: depth * 14 }}>
-      {hasChildren ? (
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "▾ " : "▸ "}
+    <div>
+      <div className="cs-tree-row" data-selected={isSelected}>
+        {hasChildren ? (
+          <button
+            type="button"
+            className="cs-tree-disclosure"
+            aria-expanded={open}
+            aria-label={`${open ? "Collapse" : "Expand"} ${node.name}`}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? (
+              <ChevronDown size={17} aria-hidden />
+            ) : (
+              <ChevronRight size={17} aria-hidden />
+            )}
+          </button>
+        ) : (
+          <span aria-hidden />
+        )}
+        <span className="cs-tree-icon" aria-hidden>
+          {hasChildren ? (
+            open ? (
+              <FolderOpen size={17} />
+            ) : (
+              <Folder size={17} />
+            )
+          ) : (
+            <File size={17} />
+          )}
+        </span>
+        <button
+          type="button"
+          className="cs-tree-name"
+          aria-current={isSelected ? "true" : undefined}
+          title={path}
+          onClick={() => onSelect(path)}
+        >
           {node.name}
         </button>
-      ) : (
-        <span className="cs-tree-leaf">· {node.name}</span>
-      )}
-      {open || !hasChildren ? <p className="cs-tree-note">{node.note}</p> : null}
-      {open && node.children
-        ? node.children.map((child) => (
-            <TreeBranch key={child.name} node={child} depth={depth + 1} />
-          ))
-        : null}
+        <span className="cs-tree-badge">
+          <Badge>{treeBadge(node.note)}</Badge>
+        </span>
+      </div>
+      {open || !hasChildren ? (
+        <p className="cs-tree-note">{node.note.replace(/\s+Committed\.$/, "")}</p>
+      ) : null}
+      {open && node.children ? (
+        <div className="cs-tree-children">
+          {node.children.map((child) => (
+            <TreeBranch
+              key={child.name}
+              node={child}
+              depth={depth + 1}
+              path={`${path}${child.name}`}
+              selected={selected}
+              onSelect={onSelect}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -607,17 +714,26 @@ function TreeBranch({ node, depth }: { node: TreeNode; depth: number }) {
  * keeps every call site honest about what it renders.
  */
 export function ProjectTreePage() {
+  const [selected, setSelected] = useState("my-repo/");
   return (
     <>
       <h1>Finished project tree</h1>
       <p className="lede">
-        What a finished repo built from this stack looks like. Tap a folder to expand.
-        Committed vs generated vs never-belongs is labelled on every line.
+        What a finished repo built from this stack looks like. Every line is badged
+        Committed, Generated, or Never. Tap a name to select it; use the chevron to
+        expand a folder.
       </p>
       <Card>
         <div className="cs-tree">
           {projectTree.map((node) => (
-            <TreeBranch key={node.name} node={node} depth={0} />
+            <TreeBranch
+              key={node.name}
+              node={node}
+              depth={0}
+              path={node.name}
+              selected={selected}
+              onSelect={setSelected}
+            />
           ))}
         </div>
       </Card>

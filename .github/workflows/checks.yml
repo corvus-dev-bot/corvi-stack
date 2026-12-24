@@ -29,3 +29,14 @@ jobs:
       - run: npm run build
       - run: npm run budget
       - run: npm run sweep
+      # Layout geometry in real Chromium: jsdom tests cannot see a
+      # clipped header, a short header bar, or stretched notices.
+      - run: npx playwright install --with-deps chromium
+      - name: Visual checks against the production preview
+        run: |
+          npm run preview -- --port 4173 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:4173/ > /dev/null && break
+            sleep 1
+          done
+          npm run test:visual

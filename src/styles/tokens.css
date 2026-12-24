@@ -9,18 +9,30 @@
  * Mac/desktop rules do not invent slightly different containers per page.
  */
 :root {
-  --cs-bg: #fafafa;
+  /* Page sits one step darker than cards so white surfaces read as
+     surfaces without needing a shadow (flat hairline hierarchy). */
+  --cs-bg: #f4f4f5;
   --cs-surface: #ffffff;
-  --cs-surface-2: #f4f4f5;
+  /* surface-2 must stay visible both on the page and on white cards,
+     so it is darker than the new page background, not equal to it. */
+  --cs-surface-2: #e9e9ec;
   --cs-text: #18181b;
   --cs-muted: #52525b;
   --cs-border: #e4e4e7;
-  --cs-accent: #9c6508; /* saffron amber */
+  --cs-accent: #96600a; /* saffron amber, dark enough for text/links */
   --cs-accent-soft: #fdf0d5;
   --cs-on-accent: #ffffff;
+  /* Filled controls use the bright amber with near-black text
+     (about 9.5:1); the text accent above would read brown as a fill. */
+  --cs-accent-fill: #f2b33d;
+  --cs-on-accent-fill: #18181b;
   --cs-danger: #b91c1c;
-  --cs-radius: 20px;
-  --cs-radius-sm: 12px;
+  /* Three radii only: cards, controls, fields. Pills are reserved for
+     navigation, chips and segments, where the shape means "choose one". */
+  --cs-radius: 16px;
+  --cs-radius-control: 12px;
+  --cs-radius-field: 8px;
+  --cs-radius-sm: 12px; /* legacy alias of the control radius */
   --cs-chrome: rgb(255 255 255 / 0.78);
   --cs-shadow: 0 8px 30px rgb(24 24 27 / 0.08);
   --cs-shadow-lift: 0 18px 48px rgb(24 24 27 / 0.13);
@@ -44,6 +56,8 @@
   --cs-accent: #f2b33d; /* saffron amber, bright for dark */
   --cs-accent-soft: #3a2a05;
   --cs-on-accent: #18181b;
+  --cs-accent-fill: #f2b33d;
+  --cs-on-accent-fill: #18181b;
   --cs-danger: #f87171;
   --cs-chrome: rgb(24 24 27 / 0.78);
   --cs-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
@@ -61,6 +75,8 @@
     --cs-accent: #f2b33d; /* saffron amber, bright for dark */
     --cs-accent-soft: #3a2a05;
     --cs-on-accent: #18181b;
+    --cs-accent-fill: #f2b33d;
+    --cs-on-accent-fill: #18181b;
     --cs-danger: #f87171;
     --cs-chrome: rgb(24 24 27 / 0.78);
     --cs-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
@@ -74,32 +90,44 @@
   --cs-accent: #0f766e;
   --cs-accent-soft: #ccfbf1;
   --cs-on-accent: #ffffff;
+  --cs-accent-fill: #0f766e;
+  --cs-on-accent-fill: #ffffff;
 }
 :root[data-accent="mono"] {
   --cs-accent: #18181b;
   --cs-accent-soft: #e4e4e7;
   --cs-on-accent: #ffffff;
+  --cs-accent-fill: #18181b;
+  --cs-on-accent-fill: #ffffff;
 }
 :root[data-theme="dark"][data-accent="teal"] {
   --cs-accent: #2dd4bf;
   --cs-accent-soft: #042f2e;
   --cs-on-accent: #042f2e;
+  --cs-accent-fill: #2dd4bf;
+  --cs-on-accent-fill: #042f2e;
 }
 :root[data-theme="dark"][data-accent="mono"] {
   --cs-accent: #fafafa;
   --cs-accent-soft: #27272a;
   --cs-on-accent: #18181b;
+  --cs-accent-fill: #fafafa;
+  --cs-on-accent-fill: #18181b;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"][data-accent="teal"] {
     --cs-accent: #2dd4bf;
     --cs-accent-soft: #042f2e;
     --cs-on-accent: #042f2e;
+    --cs-accent-fill: #2dd4bf;
+    --cs-on-accent-fill: #042f2e;
   }
   :root[data-theme="system"][data-accent="mono"] {
     --cs-accent: #fafafa;
     --cs-accent-soft: #27272a;
     --cs-on-accent: #18181b;
+    --cs-accent-fill: #fafafa;
+    --cs-on-accent-fill: #18181b;
   }
 }
 /* Settings "reduce motion" switch. */
