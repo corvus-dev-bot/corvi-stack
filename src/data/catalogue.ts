@@ -6,10 +6,9 @@
  * live example, and counts elsewhere update from the same source.
  */
 /**
- * Component catalogue: the honest map toward 100+.
+ * Component catalogue.
  * Count rule: primitives, named variants, and composed patterns each
  * count once, labelled by kind so the arithmetic is transparent.
- * Wave 2 built the planned 60; kinds stay honestly labelled.
  */
 export type CatalogueStatus = "live" | "planned";
 export interface CatalogueEntry {
@@ -146,7 +145,7 @@ const groups: Record<string, string[]> = {
   ],
 };
 
-/** Wave 2: every mapped entry is live — example on its grouped page. */
+/** Every mapped entry is live, with an example on its grouped page. */
 const live = new Set(Object.values(groups).flat());
 
 const patterns = new Set([
@@ -184,6 +183,19 @@ const variants = new Set([
  * Props: catalogue. Optional props fall back to the calm default,
  * so the common case stays a one-line usage.
  */
+/** One-line purpose per category, shown in catalogue rows and search. */
+const categoryPurpose: Record<string, string> = {
+  Actions: "Triggering things: buttons, menus and floating actions.",
+  Forms: "Collecting input with labels, hints and designed errors.",
+  Navigation: "Moving between pages and views without getting lost.",
+  Feedback: "Telling the user what just happened, calmly.",
+  Data: "Showing rows, numbers and charts with values in words.",
+  Layout: "Spacing and structure primitives for whole pages.",
+  Media: "Images, video, audio and files with fixed ratios.",
+  Recipes: "Whole-screen patterns composed from live primitives.",
+  Developer: "Docs and tooling helpers: code, tokens, checklists.",
+};
+
 export const catalogue: CatalogueEntry[] = Object.entries(groups).flatMap(
   ([category, names]) =>
     names.map((name) => ({
@@ -196,7 +208,7 @@ export const catalogue: CatalogueEntry[] = Object.entries(groups).flatMap(
           : "primitive",
       status: live.has(name) ? "live" : "planned",
       detail: live.has(name)
-        ? `Live example in the demo (${category}); reusable primitives are exported, shell patterns live in the app.`
+        ? (categoryPurpose[category] ?? "Live example in the demo.")
         : "Planned; not built yet.",
     })),
 );

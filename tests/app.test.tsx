@@ -33,7 +33,7 @@ describe("Wave 1 saves and catalogue", () => {
     resetSaves();
     expect(loadSave("probe", { ok: false })).toEqual({ ok: false });
   });
-  it("maps 100+ entries with honest live/planned counts", () => {
+  it("maps 100+ entries with live/planned counts", () => {
     expect(catalogueCounts.total).toBeGreaterThanOrEqual(100);
     expect(catalogueCounts.live + catalogueCounts.planned).toBe(catalogueCounts.total);
     expect(catalogue.every((entry) => entry.detail.length > 0)).toBe(true);
@@ -55,7 +55,8 @@ describe("Wave 1 interactions", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Browse catalogue" }));
     expect(screen.getByRole("heading", { name: "Catalogue" })).toBeTruthy();
-    expect(screen.getByText(/105 mapped/)).toBeTruthy();
+    expect(screen.getByText(/105 shown/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "planned" })).toBeNull();
 
     fireEvent.click(screen.getAllByRole("button", { name: "Glossary" })[0]);
     fireEvent.click(screen.getAllByRole("button", { name: /Bookmark/ })[0]);
@@ -81,7 +82,7 @@ describe("Wave 2 catalogue and pages", () => {
     fireEvent.click(screen.getByRole("button", { name: /Project tree/ }));
     window.dispatchEvent(new HashChangeEvent("hashchange"));
     expect(screen.getByRole("heading", { name: "Finished project tree" })).toBeTruthy();
-    expect(screen.getAllByText(/Committed vs generated/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/badged Committed/).length).toBeGreaterThan(0);
   });
 });
 
@@ -118,5 +119,35 @@ describe("Wave 2 keyboard models", () => {
     expect(screen.getByRole("menu")).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("Visual review fixes", () => {
+  it("shows Page not found for an unknown hash instead of another page", () => {
+    window.localStorage.clear();
+    window.location.hash = "#/no-such-page";
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Page not found" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Go to Start" })).toBeTruthy();
+  });
+
+  it("token previews are copy buttons labelled by token", () => {
+    window.localStorage.clear();
+    window.location.hash = "#/tokens";
+    render(<App />);
+    expect(screen.getByRole("button", { name: "Copy var(--cs-radius)" })).toBeTruthy();
+    expect(screen.getByText(/16px · cards/)).toBeTruthy();
+    expect(screen.getByText(/cubic-bezier\(0.22, 1, 0.36, 1\)/)).toBeTruthy();
+  });
+
+  it("catalogue rows expand a preview on tap", () => {
+    window.localStorage.clear();
+    window.location.hash = "#/catalogue";
+    render(<App />);
+    const row = screen.getByRole("button", { name: "Button solid variant" });
+    expect(row.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(row);
+    expect(row.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "Copy for AI" })).toBeTruthy();
   });
 });
