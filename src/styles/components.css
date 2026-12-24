@@ -202,7 +202,12 @@
 .cs-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  /*
+   * Dialogs must sit above the sticky masthead and floating phone tab bar
+   * (both z-index 30). A modal that renders underneath app chrome looks
+   * broken and can leave its lower controls unreachable on phones.
+   */
+  z-index: 60;
   background: rgb(9 9 11 / 0.55);
   display: grid;
   place-items: end center;
@@ -214,6 +219,14 @@
   border-radius: var(--cs-radius);
   padding: 22px;
   width: min(100%, 480px);
+  /*
+   * Long sheets (Settings especially) scroll inside the dialog. Without a
+   * viewport cap, the lower controls render below the phone screen and
+   * cannot be reached by scrolling the page behind the modal.
+   */
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--cs-shadow);
 }
 @media (min-width: 640px) {
